@@ -8,7 +8,7 @@
 <style>
 body{margin:0;background:#070b1a;color:#eef2ff;font:16px/1.6 system-ui,-apple-system,Segoe UI,sans-serif;padding:32px 18px 60px}
 .wrap{max-width:720px;margin:0 auto}
-.topbar{display:flex;justify-content:flex-end;margin-bottom:18px}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:18px}
 select{background:rgba(255,255,255,.08);color:#eef2ff;border:1px solid rgba(255,255,255,.18);
   border-radius:10px;padding:8px 12px;font-size:14px}
 h1{font-size:26px;margin-bottom:4px}
@@ -23,7 +23,8 @@ ul{padding-left:20px}
 <body>
 <div class="wrap">
   <div class="topbar">
-    <select id="langsel">
+    <a href="./" data-t="download_label" data-language-link>Download page</a>
+    <select id="langsel" aria-label="Language">
       <option value="en">English</option>
       <option value="tr">Türkçe</option>
       <option value="de">Deutsch</option>
@@ -63,9 +64,12 @@ ul{padding-left:20px}
   <p data-t="e1">Contact: <a href="https://t.me/GlobaltvPlayer">t.me/GlobaltvPlayer</a></p>
 </div>
 
+<script src="assets/site-language.js"></script>
 <script>
 const I18N = {
 en: {
+  language_label: "Language",
+  download_label: "Download page",
   h1: "Globale TV — Privacy Policy",
   upd: "Last updated: December 5, 2026",
   intro: "Globale TV (\"the app\") is an IPTV player application for Android TV and Android devices. This page explains what information is processed when you use it.",
@@ -86,6 +90,8 @@ en: {
   e1prefix: "Contact: "
 },
 tr: {
+  language_label: "Dil",
+  download_label: "İndirme sayfası",
   h1: "Globale TV — Gizlilik Politikası",
   upd: "Son güncelleme: 5 Aralık 2026",
   intro: "Globale TV (\"uygulama\"), Android TV ve Android cihazlar için geliştirilmiş bir IPTV oynatıcı uygulamasıdır. Bu sayfa, uygulamayı kullanırken hangi bilgilerin nasıl işlendiğini açıklar.",
@@ -106,6 +112,8 @@ tr: {
   e1prefix: "Sorularınız için: "
 },
 de: {
+  language_label: "Sprache",
+  download_label: "Downloadseite",
   h1: "Globale TV — Datenschutzerklärung",
   upd: "Zuletzt aktualisiert: 5. Dezember 2026",
   intro: "Globale TV (\"die App\") ist eine IPTV-Player-Anwendung für Android TV und Android-Geräte. Diese Seite erklärt, welche Informationen bei der Nutzung verarbeitet werden.",
@@ -126,6 +134,8 @@ de: {
   e1prefix: "Kontakt: "
 },
 fr: {
+  language_label: "Langue",
+  download_label: "Page de téléchargement",
   h1: "Globale TV — Politique de confidentialité",
   upd: "Dernière mise à jour : 5 décembre 2026",
   intro: "Globale TV (« l'application ») est un lecteur IPTV pour Android TV et appareils Android. Cette page explique quelles informations sont traitées lors de son utilisation.",
@@ -146,6 +156,8 @@ fr: {
   e1prefix: "Contact : "
 },
 ru: {
+  language_label: "Язык",
+  download_label: "Страница загрузки",
   h1: "Globale TV — Политика конфиденциальности",
   upd: "Последнее обновление: 5 декабря 2026 г.",
   intro: "Globale TV («приложение») — это IPTV-плеер для Android TV и Android-устройств. На этой странице описано, какая информация обрабатывается при использовании приложения.",
@@ -166,6 +178,8 @@ ru: {
   e1prefix: "Контакты: "
 },
 ar: {
+  language_label: "اللغة",
+  download_label: "صفحة التنزيل",
   h1: "Globale TV — سياسة الخصوصية",
   upd: "آخر تحديث: 5 ديسمبر 2026",
   intro: "Globale TV (\"التطبيق\") هو مشغّل IPTV لأجهزة Android TV وAndroid. توضح هذه الصفحة المعلومات التي تتم معالجتها عند استخدام التطبيق.",
@@ -186,22 +200,14 @@ ar: {
   e1prefix: "للتواصل: "
 }
 };
-function applyLang(l){
-  const d = I18N[l] || I18N.en;
+setupSiteLanguage(I18N, d => {
+  document.title = d.h1;
   document.querySelectorAll('[data-t]').forEach(function(el){
     const k = el.getAttribute('data-t');
     if (k === 'e1') { el.innerHTML = d.e1prefix + '<a href="https://t.me/GlobaltvPlayer">t.me/GlobaltvPlayer</a>'; }
     else if (d[k]) { el.textContent = d[k]; }
   });
-  document.documentElement.lang = l;
-  document.documentElement.dir = (l === 'ar') ? 'rtl' : 'ltr';
-  try { localStorage.setItem('globale_privacy_lang', l); } catch(e){}
-}
-let initial = 'en';
-try { const saved = localStorage.getItem('globale_privacy_lang'); if (saved && I18N[saved]) initial = saved; } catch(e){}
-document.getElementById('langsel').value = initial;
-applyLang(initial);
-document.getElementById('langsel').addEventListener('change', function(e){ applyLang(e.target.value); });
+});
 </script>
 </body>
 </html>
