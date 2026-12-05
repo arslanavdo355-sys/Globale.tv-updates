@@ -22,6 +22,35 @@
 <meta name="twitter:description" content="A free IPTV player for Android TV, Google TV, Fire TV Stick and Android boxes.">
 <meta name="twitter:image" content="https://arslanavdo355-sys.github.io/Globale.tv-updates/assets/globale-tv-cover.jpg">
 <meta name="twitter:image:alt" content="Globale.tv">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "@id": "https://arslanavdo355-sys.github.io/Globale.tv-updates/#app",
+  "name": "Globale.tv",
+  "url": "https://arslanavdo355-sys.github.io/Globale.tv-updates/",
+  "description": "Free IPTV player with live TV guide, favorites and support for your own M3U and Xtream playlists on Android TV, Google TV, Fire TV Stick and Android boxes.",
+  "operatingSystem": "Android TV, Google TV, Fire OS, Android",
+  "applicationCategory": "MultimediaApplication",
+  "featureList": [
+    "M3U and Xtream playlists",
+    "Electronic program guide (EPG)",
+    "Favorites",
+    "TV remote navigation"
+  ],
+  "isAccessibleForFree": true,
+  "offers": {
+    "@type": "Offer",
+    "price": 0,
+    "priceCurrency": "USD"
+  },
+  "downloadUrl": "https://github.com/arslanavdo355-sys/Globale.tv-updates/releases/latest/download/Globale.tv.apk",
+  "sameAs": [
+    "https://github.com/arslanavdo355-sys/Globale.tv-updates"
+  ],
+  "image": "https://arslanavdo355-sys.github.io/Globale.tv-updates/assets/globale-tv-logo.png"
+}
+</script>
 <style>
   :root{
     --bg0:#050d21;--bg1:#070f25;--bg2:#0a1433;--panel:#0a1833;--panel2:#0e2148;
@@ -115,6 +144,10 @@
   .shots .card{margin:0;padding:0;overflow:hidden}
   .shots figcaption{padding:14px 16px;color:var(--muted2);font-size:13px;font-weight:600;border-top:1px solid var(--border)}
   .shots img{width:100%;height:auto}
+
+  .faq{max-width:760px;margin:0 auto}
+  .faq h3{margin-top:24px}
+  .faq p{color:var(--muted2);margin:8px 0 0}
 
   .cta-band{text-align:center;background:linear-gradient(135deg,var(--panel2),var(--panel));border:1px solid var(--border);border-radius:24px;padding:56px 24px}
   .cta-band h2{font-size:clamp(24px,3vw,34px);margin-bottom:14px}
@@ -310,6 +343,18 @@
   </div>
 </section>
 
+<section id="faq">
+  <div class="wrap">
+    <div class="card faq">
+      <h2 data-t="faq_title">Frequently asked questions</h2>
+      <h3 data-t="faq_alternative_q">Can I use Globale.tv as an alternative to TiviMate?</h3>
+      <p data-t="faq_alternative_a">If you want a remote-friendly IPTV player for Android TV, Globale.tv supports your own M3U and Xtream playlists, a live TV guide and favorites. It also works on Google TV and Fire TV Stick.</p>
+      <h3 data-t="faq_content_q">Does Globale.tv include channels or a subscription?</h3>
+      <p data-t="faq_content_a">The player is free. Add your own authorized playlists to watch live TV, movies or series. Channels and subscriptions are supplied by your own provider.</p>
+    </div>
+  </div>
+</section>
+
 <section>
   <div class="wrap">
     <div class="cta-band">
@@ -334,7 +379,13 @@
 <script src="assets/site-language.js"></script>
 <script>
 const I18N = {
-tr:{language_label:"Dil",privacy_label:"Gizlilik Politikası",page_title:"Globale.tv — Android TV için ücretsiz IPTV oynatıcısı",
+tr:{
+ faq_title:"Sık sorulan sorular",
+ faq_alternative_q:"Globale.tv, TiviMate’e alternatif olarak kullanılabilir mi?",
+ faq_alternative_a:"Android TV için kumandayla kullanılabilen bir IPTV oynatıcısı arıyorsan Globale.tv kendi M3U ve Xtream listelerini, canlı TV rehberini ve favorileri destekler. Google TV ve Fire TV Stick’te de çalışır.",
+ faq_content_q:"Globale.tv kanal veya abonelik içeriyor mu?",
+ faq_content_a:"Oynatıcı ücretsizdir. Canlı TV, film veya dizi izlemek için kullanmaya yetkili olduğun listeleri ekle. Kanal ve abonelikleri kendi sağlayıcından alırsın.",
+ language_label:"Dil",privacy_label:"Gizlilik Politikası",page_title:"Globale.tv — Android TV için ücretsiz IPTV oynatıcısı",
  nav_dl:"İndir",nav_feat:"Özellikler",nav_shots:"Arayüz önizlemeleri",nav_account:"Hesabım",
  eyebrow:"ücretsiz · reklamsız kurulum",h1a:"Android TV için",h1b:"modern",h1c:"bir IPTV deneyimi",
  lead:"Kendi M3U veya Xtream listelerini ekle; canlı TV, film ve dizileri tek, hızlı, kumandayla rahat kullanılan bir arayüzden izle. Kanal veya abonelik içermez.",
@@ -363,7 +414,13 @@ tr:{language_label:"Dil",privacy_label:"Gizlilik Politikası",page_title:"Global
  shot1_cap:"Canlı TV önizlemesi",shot2_cap:"Kanal menüsü",shot3_cap:"Kanal listesi",shot4_cap:"Ayarlar",
  cta_h2:"Hazır mısın?",cta_p:"Kur, kendi listeni ekle, izlemeye başla. Kurulum 2 dakika sürer.",cta_btn:"Şimdi indir",
  footer_github:"GitHub sayfası",footer_account:"Hesabım (web panel)"},
-en:{language_label:"Language",privacy_label:"Privacy Policy",page_title:"Globale.tv — Free IPTV player for Android TV",
+en:{
+ faq_title:"Frequently asked questions",
+ faq_alternative_q:"Can I use Globale.tv as an alternative to TiviMate?",
+ faq_alternative_a:"If you want a remote-friendly IPTV player for Android TV, Globale.tv supports your own M3U and Xtream playlists, a live TV guide and favorites. It also works on Google TV and Fire TV Stick.",
+ faq_content_q:"Does Globale.tv include channels or a subscription?",
+ faq_content_a:"The player is free. Add your own authorized playlists to watch live TV, movies or series. Channels and subscriptions are supplied by your own provider.",
+ language_label:"Language",privacy_label:"Privacy Policy",page_title:"Globale.tv — Free IPTV player for Android TV",
  nav_dl:"Download",nav_feat:"Features",nav_shots:"Interface previews",nav_account:"My Account",
  eyebrow:"free · no ads to install",h1a:"A",h1b:"modern",h1c:"IPTV experience for Android TV",
  lead:"Add your own M3U or Xtream playlists; watch live TV, movies and series from one fast, remote-friendly interface. No channels or subscription included.",
@@ -392,7 +449,13 @@ en:{language_label:"Language",privacy_label:"Privacy Policy",page_title:"Globale
  shot1_cap:"Live TV preview",shot2_cap:"Channel menu",shot3_cap:"Channel list",shot4_cap:"Settings",
  cta_h2:"Ready?",cta_p:"Install, add your own list, start watching. Setup takes 2 minutes.",cta_btn:"Download now",
  footer_github:"GitHub page",footer_account:"My account (web panel)"},
-de:{language_label:"Sprache",privacy_label:"Datenschutzerklärung",page_title:"Globale.tv — Kostenloser IPTV-Player für Android TV",
+de:{
+ faq_title:"Häufig gestellte Fragen",
+ faq_alternative_q:"Kann ich Globale.tv als Alternative zu TiviMate nutzen?",
+ faq_alternative_a:"Globale.tv ist ein IPTV-Player für Android TV mit Fernbedienung. Er unterstützt eigene M3U- und Xtream-Listen, einen TV-Programmführer und Favoriten. Er läuft auch auf Google TV und Fire TV Stick.",
+ faq_content_q:"Enthält Globale.tv Sender oder Abonnements?",
+ faq_content_a:"Der Player ist kostenlos. Füge eigene autorisierte Playlists hinzu, um Live-TV, Filme oder Serien anzusehen. Sender und Abonnements erhältst du von deinem Anbieter.",
+ language_label:"Sprache",privacy_label:"Datenschutzerklärung",page_title:"Globale.tv — Kostenloser IPTV-Player für Android TV",
  nav_dl:"Download",nav_feat:"Funktionen",nav_shots:"Oberflächenvorschau",nav_account:"Mein Konto",
  eyebrow:"kostenlos · werbefreie Installation",h1a:"Ein",h1b:"modernes",h1c:"IPTV-Erlebnis für Android TV",
  lead:"Füge deine eigenen M3U- oder Xtream-Listen hinzu; schau Live-TV, Filme und Serien über eine schnelle, fernbedienungsfreundliche Oberfläche. Ohne Sender oder Abo.",
@@ -421,7 +484,13 @@ de:{language_label:"Sprache",privacy_label:"Datenschutzerklärung",page_title:"G
  shot1_cap:"Live-TV-Vorschau",shot2_cap:"Sendermenü",shot3_cap:"Senderliste",shot4_cap:"Einstellungen",
  cta_h2:"Bereit?",cta_p:"Installieren, eigene Liste hinzufügen, loslegen. Einrichtung dauert 2 Minuten.",cta_btn:"Jetzt herunterladen",
  footer_github:"GitHub-Seite",footer_account:"Mein Konto (Web-Panel)"},
-fr:{language_label:"Langue",privacy_label:"Politique de confidentialité",page_title:"Globale.tv — Lecteur IPTV gratuit pour Android TV",
+fr:{
+ faq_title:"Questions fréquentes",
+ faq_alternative_q:"Globale.tv peut-il remplacer TiviMate ?",
+ faq_alternative_a:"Globale.tv est un lecteur IPTV pour Android TV conçu pour la télécommande. Il prend en charge vos listes M3U et Xtream, le guide TV et les favoris. Il fonctionne aussi sur Google TV et Fire TV Stick.",
+ faq_content_q:"Globale.tv inclut-il des chaînes ou un abonnement ?",
+ faq_content_a:"Le lecteur est gratuit. Ajoutez vos propres listes autorisées pour regarder la télévision en direct, des films ou des séries. Les chaînes et abonnements sont fournis par votre opérateur.",
+ language_label:"Langue",privacy_label:"Politique de confidentialité",page_title:"Globale.tv — Lecteur IPTV gratuit pour Android TV",
  nav_dl:"Télécharger",nav_feat:"Fonctionnalités",nav_shots:"Aperçus de l’interface",nav_account:"Mon compte",
  eyebrow:"gratuit · installation sans pub",h1a:"Une expérience IPTV",h1b:"moderne",h1c:"pour Android TV",
  lead:"Ajoute tes propres listes M3U ou Xtream ; regarde la TV en direct, des films et des séries depuis une interface rapide, pensée pour la télécommande. Sans chaînes ni abonnement inclus.",
@@ -450,7 +519,13 @@ fr:{language_label:"Langue",privacy_label:"Politique de confidentialité",page_t
  shot1_cap:"Aperçu de la TV en direct",shot2_cap:"Menu des chaînes",shot3_cap:"Liste des chaînes",shot4_cap:"Paramètres",
  cta_h2:"Prêt ?",cta_p:"Installe, ajoute ta liste, regarde. L'installation prend 2 minutes.",cta_btn:"Télécharger maintenant",
  footer_github:"Page GitHub",footer_account:"Mon compte (panneau web)"},
-ru:{language_label:"Язык",privacy_label:"Политика конфиденциальности",page_title:"Globale.tv — Бесплатный IPTV-плеер для Android TV",
+ru:{
+ faq_title:"Частые вопросы",
+ faq_alternative_q:"Можно ли использовать Globale.tv как альтернативу TiviMate?",
+ faq_alternative_a:"Globale.tv — IPTV-плеер для Android TV с управлением с пульта. Он поддерживает ваши плейлисты M3U и Xtream, телегид и избранное. Он также работает на Google TV и Fire TV Stick.",
+ faq_content_q:"Включает ли Globale.tv каналы или подписку?",
+ faq_content_a:"Плеер бесплатный. Добавьте свои разрешённые плейлисты для просмотра прямых эфиров, фильмов и сериалов. Каналы и подписки предоставляет ваш поставщик.",
+ language_label:"Язык",privacy_label:"Политика конфиденциальности",page_title:"Globale.tv — Бесплатный IPTV-плеер для Android TV",
  nav_dl:"Скачать",nav_feat:"Возможности",nav_shots:"Обзор интерфейса",nav_account:"Мой аккаунт",
  eyebrow:"бесплатно · установка без рекламы",h1a:"Современный",h1b:"IPTV",h1c:"опыт для Android TV",
  lead:"Добавь свои плейлисты M3U или Xtream; смотри прямые трансляции, фильмы и сериалы в едином быстром интерфейсе, удобном для пульта. Без каналов и подписки.",
@@ -479,7 +554,13 @@ ru:{language_label:"Язык",privacy_label:"Политика конфиденц
  shot1_cap:"Предпросмотр прямого эфира",shot2_cap:"Меню каналов",shot3_cap:"Список каналов",shot4_cap:"Настройки",
  cta_h2:"Готовы?",cta_p:"Установи, добавь свой плейлист, начни смотреть. Настройка занимает 2 минуты.",cta_btn:"Скачать сейчас",
  footer_github:"Страница GitHub",footer_account:"Мой аккаунт (веб-панель)"},
-ar:{language_label:"اللغة",privacy_label:"سياسة الخصوصية",page_title:"Globale.tv — مشغّل IPTV مجاني لأجهزة Android TV",
+ar:{
+ faq_title:"الأسئلة الشائعة",
+ faq_alternative_q:"هل يمكن استخدام Globale.tv بديلاً عن TiviMate؟",
+ faq_alternative_a:"Globale.tv مشغّل IPTV لأجهزة Android TV يدعم جهاز التحكم وقوائم M3U وXtream الخاصة بك ودليل البرامج والمفضلة. ويعمل أيضاً على Google TV وFire TV Stick.",
+ faq_content_q:"هل يتضمن Globale.tv قنوات أو اشتراكاً؟",
+ faq_content_a:"المشغّل مجاني. أضف قوائم تشغيل مصرحاً لك باستخدامها لمشاهدة البث المباشر والأفلام والمسلسلات. تتوفر القنوات والاشتراكات من مزود الخدمة الخاص بك.",
+ language_label:"اللغة",privacy_label:"سياسة الخصوصية",page_title:"Globale.tv — مشغّل IPTV مجاني لأجهزة Android TV",
  nav_dl:"تحميل",nav_feat:"المزايا",nav_shots:"معاينات الواجهة",nav_account:"حسابي",
  eyebrow:"مجاني · تثبيت بدون إعلانات",h1a:"تجربة IPTV",h1b:"حديثة",h1c:"لأجهزة Android TV",
  lead:"أضف قوائم M3U أو Xtream الخاصة بك؛ شاهد البث المباشر والأفلام والمسلسلات من واجهة واحدة سريعة وسهلة الاستخدام بجهاز التحكم. بدون قنوات أو اشتراك.",

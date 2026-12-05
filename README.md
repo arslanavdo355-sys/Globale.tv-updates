@@ -71,9 +71,9 @@ Illustrated previews of the Globale.tv interface in English.
 - Six languages: English, Turkish, German, French, Russian, Arabic
 - Built for the TV remote
 
+## Using Globale.tv as a TiviMate alternative
+
+If you want a remote-friendly IPTV player for Android TV, Globale.tv supports your own M3U and Xtream playlists, a live TV guide and favorites. It also works on Google TV and Fire TV Stick. The player is free. Add your own authorized playlists to watch live TV, movies or series. Channels and subscriptions are supplied by your own provider.
+
 ## Roadmap
 - 🔜 **LG webOS** support is planned next
-
----
-
-Keywords: Globale.tv, IPTV player, M3U player, Xtream player, Android TV, Google TV, Fire TV, Fire TV Stick, webOS, free media player.
