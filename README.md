@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/logo.jpg" alt="Globale.tv" width="120">
+  <img src="docs/assets/globale-tv-cover.jpg" alt="Globale.tv on a TV / Televizyonda Globale.tv" width="100%">
 </p>
 
 <h1 align="center">Globale.tv</h1>
@@ -55,14 +55,13 @@
 
 ## Screenshots / Ekran görüntüleri
 
-<p align="center">
-<img src="assets/screens/canli-tv-onizleme.jpg" width="48%">
-<img src="assets/screens/canli-tv-menu.jpg" width="48%">
-</p>
-<p align="center">
-<img src="assets/screens/kanal-listesi.jpg" width="48%">
-<img src="assets/screens/ayarlar.jpg" width="48%">
-</p>
+| Live TV preview / Canlı TV önizleme | Channel menu / Kanal menüsü |
+| --- | --- |
+| ![Live TV preview and guide / Canlı TV önizleme ve rehber](assets/screens/canli-tv-onizleme.jpg) | ![Live TV navigation menu / Canlı TV gezinme menüsü](assets/screens/canli-tv-menu.jpg) |
+
+| Channel list / Kanal listesi | Settings / Ayarlar |
+| --- | --- |
+| ![Playlist and channels / Oynatma listesi ve kanallar](assets/screens/kanal-listesi.jpg) | ![App settings / Uygulama ayarları](assets/screens/ayarlar.jpg) |
 
 ## Features / Özellikler
 - Live TV with EPG, categories, favourites and quality badges (SD / HD / FHD / 4K)
