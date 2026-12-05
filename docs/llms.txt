@@ -1,0 +1,19 @@
+# Globale.tv
+
+> Globale.tv is a free IPTV player app for Android TV, Google TV, Fire TV Stick and Android boxes. It plays the user's own authorized M3U and Xtream playlists with a live TV guide (EPG), favorites and full TV-remote navigation. The app is available in Turkish, English, German, French, Russian and Arabic.
+
+Globale.tv is a player only. It does not include channels, movies, series or subscriptions. Content comes from the user's own provider.
+
+## Key facts
+- Price: free
+- Platforms: Android TV, Google TV, Fire TV Stick (x86_64 build available), Android boxes
+- Playlist types: M3U, Xtream
+- Features: live TV guide (EPG), favorites, remote-friendly interface, web panel to add sources from a phone, in-app updates
+- Website: https://arslanavdo355-sys.github.io/Globale.tv-updates/
+- Download (latest APK): https://github.com/arslanavdo355-sys/Globale.tv-updates/releases/latest/download/Globale.tv.apk
+- Telegram: https://t.me/GlobaltvPlayer
+
+## Pages
+- [Home and download](https://arslanavdo355-sys.github.io/Globale.tv-updates/): overview, download links, FAQ
+- [Globale.tv vs TiviMate](https://arslanavdo355-sys.github.io/Globale.tv-updates/globale-tv-vs-tivimate.html): a factual comparison of two IPTV players for Android TV
+- [Privacy policy](https://arslanavdo355-sys.github.io/Globale.tv-updates/privacy.html)
