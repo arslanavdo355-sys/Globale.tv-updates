@@ -10,7 +10,7 @@
   ·
   <a href="https://arslanavdo355-sys.github.io/Globale.tv-updates/">Download page</a>
   ·
-  <a href="#screenshots">Screenshots</a>
+  <a href="#interface-previews">Interface previews</a>
   ·
   <a href="#devices">Devices</a>
 </p>
@@ -50,15 +50,17 @@
 | Android box (Intel/x86) | Open the x86 link above |
 | LG webOS | In development |
 
-## Screenshots
+## Interface previews
+
+Illustrated previews of the Globale.tv interface in English.
 
 | Live TV preview | Channel menu |
 | --- | --- |
-| ![Live TV preview and guide](assets/screens/canli-tv-onizleme.jpg) | ![Live TV navigation menu](assets/screens/canli-tv-menu.jpg) |
+| ![Live TV preview](docs/assets/previews/live-tv-preview.webp) | ![Live TV navigation menu](docs/assets/previews/channel-menu.webp) |
 
 | Channel list | Settings |
 | --- | --- |
-| ![Playlist and channels](assets/screens/kanal-listesi.jpg) | ![App settings](assets/screens/ayarlar.jpg) |
+| ![Channel list](docs/assets/previews/channel-list.webp) | ![App settings](docs/assets/previews/settings.webp) |
 
 ## Features
 - Live TV with EPG, categories, favourites and quality badges (SD / HD / FHD / 4K)

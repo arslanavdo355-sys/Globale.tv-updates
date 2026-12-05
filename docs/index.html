@@ -114,7 +114,7 @@
   @media (max-width:620px){.shots{grid-template-columns:1fr}}
   .shots .card{margin:0;padding:0;overflow:hidden}
   .shots figcaption{padding:14px 16px;color:var(--muted2);font-size:13px;font-weight:600;border-top:1px solid var(--border)}
-  .shots img{width:100%;height:auto;object-fit:cover}
+  .shots img{width:100%;height:auto}
 
   .cta-band{text-align:center;background:linear-gradient(135deg,var(--panel2),var(--panel));border:1px solid var(--border);border-radius:24px;padding:56px 24px}
   .cta-band h2{font-size:clamp(24px,3vw,34px);margin-bottom:14px}
@@ -291,19 +291,19 @@
     </div>
     <div class="shots">
       <figure class="card">
-        <img src="https://raw.githubusercontent.com/arslanavdo355-sys/Globale.tv-updates/main/assets/screens/canli-tv-onizleme.jpg" alt="" width="1600" height="900" loading="lazy">
+        <img src="assets/previews/live-tv-preview.webp" alt="" width="1280" height="720" loading="lazy" decoding="async">
         <figcaption data-t="shot1_cap"></figcaption>
       </figure>
       <figure class="card">
-        <img src="https://raw.githubusercontent.com/arslanavdo355-sys/Globale.tv-updates/main/assets/screens/canli-tv-menu.jpg" alt="" width="1600" height="900" loading="lazy">
+        <img src="assets/previews/channel-menu.webp" alt="" width="1280" height="720" loading="lazy" decoding="async">
         <figcaption data-t="shot2_cap"></figcaption>
       </figure>
       <figure class="card">
-        <img src="https://raw.githubusercontent.com/arslanavdo355-sys/Globale.tv-updates/main/assets/screens/kanal-listesi.jpg" alt="" width="1600" height="900" loading="lazy">
+        <img src="assets/previews/channel-list.webp" alt="" width="1280" height="720" loading="lazy" decoding="async">
         <figcaption data-t="shot3_cap"></figcaption>
       </figure>
       <figure class="card">
-        <img src="https://raw.githubusercontent.com/arslanavdo355-sys/Globale.tv-updates/main/assets/screens/ayarlar.jpg" alt="" width="1600" height="900" loading="lazy">
+        <img src="assets/previews/settings.webp" alt="" width="1280" height="720" loading="lazy" decoding="async">
         <figcaption data-t="shot4_cap"></figcaption>
       </figure>
     </div>
@@ -335,7 +335,7 @@
 <script>
 const I18N = {
 tr:{language_label:"Dil",privacy_label:"Gizlilik Politikası",page_title:"Globale.tv — Android TV için ücretsiz IPTV oynatıcısı",
- nav_dl:"İndir",nav_feat:"Özellikler",nav_shots:"Ekran görüntüleri",nav_account:"Hesabım",
+ nav_dl:"İndir",nav_feat:"Özellikler",nav_shots:"Arayüz önizlemeleri",nav_account:"Hesabım",
  eyebrow:"ücretsiz · reklamsız kurulum",h1a:"Android TV için",h1b:"modern",h1c:"bir IPTV deneyimi",
  lead:"Kendi M3U veya Xtream listelerini ekle; canlı TV, film ve dizileri tek, hızlı, kumandayla rahat kullanılan bir arayüzden izle. Kanal veya abonelik içermez.",
  cta_primary:"APK'yı indir",cta_secondary:"Tüm bilgiler",
@@ -359,12 +359,12 @@ tr:{language_label:"Dil",privacy_label:"Gizlilik Politikası",page_title:"Global
  feat4_t:"Telefondan yönet",feat4_p:"Kaynak ekleme ve ayarları web panelden telefonla yap.",
  feat5_t:"6 dil",feat5_p:"Türkçe, İngilizce, Almanca, Fransızca, Rusça, Arapça.",
  feat6_t:"Kumanda dostu",feat6_p:"Baştan sona TV kumandasıyla rahat kullanım için tasarlandı.",
- shots_head_h2:"Ekran görüntüleri",shots_head_p:"Gerçek cihazdan alınmış görüntüler.",
- shot1_cap:"Canlı TV — önizleme ve EPG",shot2_cap:"Canlı TV — kanal menüsü",shot3_cap:"Kanal listesi",shot4_cap:"Ayarlar",
+ shots_head_h2:"Arayüz önizlemeleri",shots_head_p:"Canlı TV, kanal menüsü, kanal listesi ve ayarlar için İngilizce örnek görseller.",
+ shot1_cap:"Canlı TV önizlemesi",shot2_cap:"Kanal menüsü",shot3_cap:"Kanal listesi",shot4_cap:"Ayarlar",
  cta_h2:"Hazır mısın?",cta_p:"Kur, kendi listeni ekle, izlemeye başla. Kurulum 2 dakika sürer.",cta_btn:"Şimdi indir",
  footer_github:"GitHub sayfası",footer_account:"Hesabım (web panel)"},
 en:{language_label:"Language",privacy_label:"Privacy Policy",page_title:"Globale.tv — Free IPTV player for Android TV",
- nav_dl:"Download",nav_feat:"Features",nav_shots:"Screenshots",nav_account:"My Account",
+ nav_dl:"Download",nav_feat:"Features",nav_shots:"Interface previews",nav_account:"My Account",
  eyebrow:"free · no ads to install",h1a:"A",h1b:"modern",h1c:"IPTV experience for Android TV",
  lead:"Add your own M3U or Xtream playlists; watch live TV, movies and series from one fast, remote-friendly interface. No channels or subscription included.",
  cta_primary:"Download APK",cta_secondary:"Full info",
@@ -388,12 +388,12 @@ en:{language_label:"Language",privacy_label:"Privacy Policy",page_title:"Globale
  feat4_t:"Manage from your phone",feat4_p:"Add sources and change settings from the web panel on your phone.",
  feat5_t:"6 languages",feat5_p:"Turkish, English, German, French, Russian, Arabic.",
  feat6_t:"Remote-friendly",feat6_p:"Designed to be used comfortably with a TV remote, start to finish.",
- shots_head_h2:"Screenshots",shots_head_p:"Real screenshots from a real device.",
- shot1_cap:"Live TV — preview & EPG",shot2_cap:"Live TV — channel menu",shot3_cap:"Channel list",shot4_cap:"Settings",
+ shots_head_h2:"Interface previews",shots_head_p:"Illustrated previews of Live TV, the channel menu, the channel list and Settings.",
+ shot1_cap:"Live TV preview",shot2_cap:"Channel menu",shot3_cap:"Channel list",shot4_cap:"Settings",
  cta_h2:"Ready?",cta_p:"Install, add your own list, start watching. Setup takes 2 minutes.",cta_btn:"Download now",
  footer_github:"GitHub page",footer_account:"My account (web panel)"},
 de:{language_label:"Sprache",privacy_label:"Datenschutzerklärung",page_title:"Globale.tv — Kostenloser IPTV-Player für Android TV",
- nav_dl:"Download",nav_feat:"Funktionen",nav_shots:"Screenshots",nav_account:"Mein Konto",
+ nav_dl:"Download",nav_feat:"Funktionen",nav_shots:"Oberflächenvorschau",nav_account:"Mein Konto",
  eyebrow:"kostenlos · werbefreie Installation",h1a:"Ein",h1b:"modernes",h1c:"IPTV-Erlebnis für Android TV",
  lead:"Füge deine eigenen M3U- oder Xtream-Listen hinzu; schau Live-TV, Filme und Serien über eine schnelle, fernbedienungsfreundliche Oberfläche. Ohne Sender oder Abo.",
  cta_primary:"APK herunterladen",cta_secondary:"Alle Infos",
@@ -417,12 +417,12 @@ de:{language_label:"Sprache",privacy_label:"Datenschutzerklärung",page_title:"G
  feat4_t:"Vom Handy aus verwalten",feat4_p:"Quellen hinzufügen und Einstellungen im Web-Panel per Handy ändern.",
  feat5_t:"6 Sprachen",feat5_p:"Türkisch, Englisch, Deutsch, Französisch, Russisch, Arabisch.",
  feat6_t:"Fernbedienungsfreundlich",feat6_p:"Von Anfang bis Ende für die komfortable Nutzung mit der TV-Fernbedienung entwickelt.",
- shots_head_h2:"Screenshots",shots_head_p:"Echte Aufnahmen von einem echten Gerät.",
- shot1_cap:"Live-TV — Vorschau & EPG",shot2_cap:"Live-TV — Senderliste",shot3_cap:"Senderliste",shot4_cap:"Einstellungen",
+ shots_head_h2:"Oberflächenvorschau",shots_head_p:"Illustrierte Vorschau auf Live-TV, Sendermenü, Senderliste und Einstellungen.",
+ shot1_cap:"Live-TV-Vorschau",shot2_cap:"Sendermenü",shot3_cap:"Senderliste",shot4_cap:"Einstellungen",
  cta_h2:"Bereit?",cta_p:"Installieren, eigene Liste hinzufügen, loslegen. Einrichtung dauert 2 Minuten.",cta_btn:"Jetzt herunterladen",
  footer_github:"GitHub-Seite",footer_account:"Mein Konto (Web-Panel)"},
 fr:{language_label:"Langue",privacy_label:"Politique de confidentialité",page_title:"Globale.tv — Lecteur IPTV gratuit pour Android TV",
- nav_dl:"Télécharger",nav_feat:"Fonctionnalités",nav_shots:"Captures d'écran",nav_account:"Mon compte",
+ nav_dl:"Télécharger",nav_feat:"Fonctionnalités",nav_shots:"Aperçus de l’interface",nav_account:"Mon compte",
  eyebrow:"gratuit · installation sans pub",h1a:"Une expérience IPTV",h1b:"moderne",h1c:"pour Android TV",
  lead:"Ajoute tes propres listes M3U ou Xtream ; regarde la TV en direct, des films et des séries depuis une interface rapide, pensée pour la télécommande. Sans chaînes ni abonnement inclus.",
  cta_primary:"Télécharger l'APK",cta_secondary:"Toutes les infos",
@@ -446,12 +446,12 @@ fr:{language_label:"Langue",privacy_label:"Politique de confidentialité",page_t
  feat4_t:"Gérer depuis ton téléphone",feat4_p:"Ajoute des sources et modifie les réglages depuis le panneau web sur ton téléphone.",
  feat5_t:"6 langues",feat5_p:"Turc, anglais, allemand, français, russe, arabe.",
  feat6_t:"Pensé télécommande",feat6_p:"Conçu pour une utilisation confortable avec la télécommande du téléviseur, du début à la fin.",
- shots_head_h2:"Captures d'écran",shots_head_p:"Vraies captures prises sur un vrai appareil.",
- shot1_cap:"TV en direct — aperçu et EPG",shot2_cap:"TV en direct — menu des chaînes",shot3_cap:"Liste des chaînes",shot4_cap:"Paramètres",
+ shots_head_h2:"Aperçus de l’interface",shots_head_p:"Aperçus illustrés de la TV en direct, du menu, de la liste des chaînes et des paramètres.",
+ shot1_cap:"Aperçu de la TV en direct",shot2_cap:"Menu des chaînes",shot3_cap:"Liste des chaînes",shot4_cap:"Paramètres",
  cta_h2:"Prêt ?",cta_p:"Installe, ajoute ta liste, regarde. L'installation prend 2 minutes.",cta_btn:"Télécharger maintenant",
  footer_github:"Page GitHub",footer_account:"Mon compte (panneau web)"},
 ru:{language_label:"Язык",privacy_label:"Политика конфиденциальности",page_title:"Globale.tv — Бесплатный IPTV-плеер для Android TV",
- nav_dl:"Скачать",nav_feat:"Возможности",nav_shots:"Скриншоты",nav_account:"Мой аккаунт",
+ nav_dl:"Скачать",nav_feat:"Возможности",nav_shots:"Обзор интерфейса",nav_account:"Мой аккаунт",
  eyebrow:"бесплатно · установка без рекламы",h1a:"Современный",h1b:"IPTV",h1c:"опыт для Android TV",
  lead:"Добавь свои плейлисты M3U или Xtream; смотри прямые трансляции, фильмы и сериалы в едином быстром интерфейсе, удобном для пульта. Без каналов и подписки.",
  cta_primary:"Скачать APK",cta_secondary:"Вся информация",
@@ -475,12 +475,12 @@ ru:{language_label:"Язык",privacy_label:"Политика конфиденц
  feat4_t:"Управление с телефона",feat4_p:"Добавляй источники и меняй настройки через веб-панель с телефона.",
  feat5_t:"6 языков",feat5_p:"Турецкий, английский, немецкий, французский, русский, арабский.",
  feat6_t:"Удобно с пультом",feat6_p:"Создано для комфортного использования с пультом ТВ от начала до конца.",
- shots_head_h2:"Скриншоты",shots_head_p:"Реальные снимки с реального устройства.",
- shot1_cap:"Прямой эфир — превью и EPG",shot2_cap:"Прямой эфир — меню каналов",shot3_cap:"Список каналов",shot4_cap:"Настройки",
+ shots_head_h2:"Обзор интерфейса",shots_head_p:"Иллюстрации прямого эфира, меню каналов, списка каналов и настроек.",
+ shot1_cap:"Предпросмотр прямого эфира",shot2_cap:"Меню каналов",shot3_cap:"Список каналов",shot4_cap:"Настройки",
  cta_h2:"Готовы?",cta_p:"Установи, добавь свой плейлист, начни смотреть. Настройка занимает 2 минуты.",cta_btn:"Скачать сейчас",
  footer_github:"Страница GitHub",footer_account:"Мой аккаунт (веб-панель)"},
 ar:{language_label:"اللغة",privacy_label:"سياسة الخصوصية",page_title:"Globale.tv — مشغّل IPTV مجاني لأجهزة Android TV",
- nav_dl:"تحميل",nav_feat:"المزايا",nav_shots:"لقطات الشاشة",nav_account:"حسابي",
+ nav_dl:"تحميل",nav_feat:"المزايا",nav_shots:"معاينات الواجهة",nav_account:"حسابي",
  eyebrow:"مجاني · تثبيت بدون إعلانات",h1a:"تجربة IPTV",h1b:"حديثة",h1c:"لأجهزة Android TV",
  lead:"أضف قوائم M3U أو Xtream الخاصة بك؛ شاهد البث المباشر والأفلام والمسلسلات من واجهة واحدة سريعة وسهلة الاستخدام بجهاز التحكم. بدون قنوات أو اشتراك.",
  cta_primary:"تحميل APK",cta_secondary:"كل المعلومات",
@@ -504,8 +504,8 @@ ar:{language_label:"اللغة",privacy_label:"سياسة الخصوصية",page
  feat4_t:"الإدارة من هاتفك",feat4_p:"أضف مصادر وغيّر الإعدادات من لوحة الويب عبر هاتفك.",
  feat5_t:"6 لغات",feat5_p:"التركية والإنجليزية والألمانية والفرنسية والروسية والعربية.",
  feat6_t:"مناسب لجهاز التحكم",feat6_p:"مصمم للاستخدام المريح بجهاز تحكم التلفاز من البداية للنهاية.",
- shots_head_h2:"لقطات الشاشة",shots_head_p:"لقطات حقيقية من جهاز حقيقي.",
- shot1_cap:"البث المباشر — معاينة ودليل البرامج",shot2_cap:"البث المباشر — قائمة القنوات",shot3_cap:"قائمة القنوات",shot4_cap:"الإعدادات",
+ shots_head_h2:"معاينات الواجهة",shots_head_p:"رسومات توضيحية للبث المباشر وقائمة التنقل بين القنوات وقائمة القنوات والإعدادات.",
+ shot1_cap:"معاينة البث المباشر",shot2_cap:"قائمة التنقل بين القنوات",shot3_cap:"قائمة القنوات",shot4_cap:"الإعدادات",
  cta_h2:"هل أنت مستعد؟",cta_p:"ثبّت، أضف قائمتك، وابدأ المشاهدة. يستغرق الإعداد دقيقتين.",cta_btn:"نزّل الآن",
  footer_github:"صفحة GitHub",footer_account:"حسابي (لوحة الويب)"}
 };
