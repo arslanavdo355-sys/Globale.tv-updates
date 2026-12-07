@@ -145,6 +145,14 @@
   .shots .card{margin:0;padding:0;overflow:hidden}
   .shots figcaption{padding:14px 16px;color:var(--muted2);font-size:13px;font-weight:600;border-top:1px solid var(--border)}
   .shots img{width:100%;height:auto}
+  .g-video{display:block;width:100%;max-width:960px;margin:0 auto 28px;border-radius:20px;border:1px solid var(--border);background:#000;box-shadow:0 20px 50px rgba(0,0,0,.35)}
+  .g-grid{columns:3 280px;column-gap:14px}
+  .g-item{display:block;margin:0 0 14px;break-inside:avoid;border-radius:16px;overflow:hidden;border:1px solid var(--border);background:var(--panel)}
+  .g-item img{display:block;width:100%;height:auto;transition:transform .25s}
+  .g-item:hover img{transform:scale(1.03)}
+  #lb{position:fixed;inset:0;z-index:99;background:rgba(0,0,0,.88);display:flex;align-items:center;justify-content:center;padding:16px;cursor:zoom-out}
+  #lb[hidden]{display:none}
+  #lb img{max-width:100%;max-height:100%;border-radius:12px}
 
   .faq{max-width:760px;margin:0 auto}
   .faq h3{margin-top:24px}
@@ -356,6 +364,36 @@
   </div>
 </section>
 
+<section id="galeri">
+  <div class="wrap">
+    <div class="section-head">
+      <h2 data-t="gal_h2"></h2>
+      <p data-t="gal_p"></p>
+    </div>
+    <video class="g-video" controls preload="none" playsinline poster="assets/galeri/video-poster.jpg" src="assets/galeri/tanitim.mp4"></video>
+    <div class="g-grid">
+      <a class="g-item" href="assets/galeri/ana-sayfa.jpg"><img src="assets/galeri/ana-sayfa.jpg" alt="Globale.tv — Ana sayfa" loading="lazy"></a>
+      <a class="g-item" href="assets/galeri/canli-tv.jpg"><img src="assets/galeri/canli-tv.jpg" alt="Globale.tv — Canlı TV" loading="lazy"></a>
+      <a class="g-item" href="assets/galeri/yayin-rehberi.jpg"><img src="assets/galeri/yayin-rehberi.jpg" alt="Globale.tv — Yayın rehberi" loading="lazy"></a>
+      <a class="g-item" href="assets/galeri/klasor-menu.jpg"><img src="assets/galeri/klasor-menu.jpg" alt="Globale.tv — Klasör menüsü" loading="lazy"></a>
+      <a class="g-item" href="assets/galeri/filmler.jpg"><img src="assets/galeri/filmler.jpg" alt="Globale.tv — Filmler" loading="lazy"></a>
+      <a class="g-item" href="assets/galeri/diziler.jpg"><img src="assets/galeri/diziler.jpg" alt="Globale.tv — Diziler" loading="lazy"></a>
+      <a class="g-item" href="assets/galeri/film-oynatici.jpg"><img src="assets/galeri/film-oynatici.jpg" alt="Globale.tv — Oynatıcı" loading="lazy"></a>
+      <a class="g-item" href="assets/galeri/oynatici-ayarlari.jpg"><img src="assets/galeri/oynatici-ayarlari.jpg" alt="Globale.tv — Oynatıcı ayarları" loading="lazy"></a>
+      <a class="g-item" href="assets/galeri/ayarlar.jpg"><img src="assets/galeri/ayarlar.jpg" alt="Globale.tv — Ayarlar" loading="lazy"></a>
+      <a class="g-item" href="assets/galeri/kaynak-klasorleri.jpg"><img src="assets/galeri/kaynak-klasorleri.jpg" alt="Globale.tv — Kaynak klasörleri" loading="lazy"></a>
+      <a class="g-item" href="assets/galeri/acilis-kumanda.jpg"><img src="assets/galeri/acilis-kumanda.jpg" alt="Globale.tv — Açılış ve kumanda" loading="lazy"></a>
+      <a class="g-item" href="assets/galeri/telefon-kumandasi.jpg"><img src="assets/galeri/telefon-kumandasi.jpg" alt="Globale.tv — Telefon kumandası" loading="lazy"></a>
+      <a class="g-item" href="assets/galeri/kaynak-ekle.jpg"><img src="assets/galeri/kaynak-ekle.jpg" alt="Globale.tv — Kaynak ekle" loading="lazy"></a>
+      <a class="g-item" href="assets/galeri/oynatma-listeleri.jpg"><img src="assets/galeri/oynatma-listeleri.jpg" alt="Globale.tv — Oynatma listeleri" loading="lazy"></a>
+      <a class="g-item" href="assets/galeri/abonelikler.jpg"><img src="assets/galeri/abonelikler.jpg" alt="Globale.tv — Abonelikler" loading="lazy"></a>
+      <a class="g-item" href="assets/galeri/kurulum-akisi.jpg"><img src="assets/galeri/kurulum-akisi.jpg" alt="Globale.tv — Kurulum akışı" loading="lazy"></a>
+      <a class="g-item" href="assets/galeri/ayarlar-seridi.jpg"><img src="assets/galeri/ayarlar-seridi.jpg" alt="Globale.tv — Ayarlar" loading="lazy"></a>
+    </div>
+  </div>
+</section>
+<div id="lb" hidden><img alt=""></div>
+
 <section>
   <div class="wrap">
     <div class="cta-band">
@@ -380,8 +418,9 @@
 
 <script src="assets/site-language.js"></script>
 <script>
+document.addEventListener("click",function(e){var lb=document.getElementById("lb");var a=e.target.closest&&e.target.closest(".g-item");if(a){e.preventDefault();lb.querySelector("img").src=a.href;lb.hidden=false}else if(lb&&!lb.hidden&&lb.contains(e.target)){lb.hidden=true}});
 const I18N = {
-tr:{
+tr:{gal_h2:"Tasarım önizlemeleri",gal_p:"Globale.tv arayüzünden örnek görünümler ve kısa tanıtım videosu.",
  faq_title:"Sık sorulan sorular",
  faq_alternative_q:"Globale.tv, TiviMate’e alternatif olarak kullanılabilir mi?",
  faq_alternative_a:"Android TV için kumandayla kullanılabilen bir IPTV oynatıcısı arıyorsan Globale.tv kendi M3U ve Xtream listelerini, canlı TV rehberini ve favorileri destekler. Google TV ve Fire TV Stick’te de çalışır.",
@@ -416,7 +455,7 @@ tr:{
  shot1_cap:"Canlı TV önizlemesi",shot2_cap:"Kanal menüsü",shot3_cap:"Kanal listesi",shot4_cap:"Ayarlar",
  cta_h2:"Hazır mısın?",cta_p:"Kur, kendi listeni ekle, izlemeye başla. Kurulum 2 dakika sürer.",cta_btn:"Şimdi indir",
  footer_github:"GitHub sayfası",footer_account:"Hesabım (web panel)"},
-en:{
+en:{gal_h2:"Design previews",gal_p:"Sample views of the Globale.tv interface and a short intro video.",
  faq_title:"Frequently asked questions",
  faq_alternative_q:"Can I use Globale.tv as an alternative to TiviMate?",
  faq_alternative_a:"If you want a remote-friendly IPTV player for Android TV, Globale.tv supports your own M3U and Xtream playlists, a live TV guide and favorites. It also works on Google TV and Fire TV Stick.",
@@ -451,7 +490,7 @@ en:{
  shot1_cap:"Live TV preview",shot2_cap:"Channel menu",shot3_cap:"Channel list",shot4_cap:"Settings",
  cta_h2:"Ready?",cta_p:"Install, add your own list, start watching. Setup takes 2 minutes.",cta_btn:"Download now",
  footer_github:"GitHub page",footer_account:"My account (web panel)"},
-de:{
+de:{gal_h2:"Design-Vorschau",gal_p:"Beispielansichten der Globale.tv-Oberfläche und ein kurzes Vorstellungsvideo.",
  faq_title:"Häufig gestellte Fragen",
  faq_alternative_q:"Kann ich Globale.tv als Alternative zu TiviMate nutzen?",
  faq_alternative_a:"Globale.tv ist ein IPTV-Player für Android TV mit Fernbedienung. Er unterstützt eigene M3U- und Xtream-Listen, einen TV-Programmführer und Favoriten. Er läuft auch auf Google TV und Fire TV Stick.",
@@ -486,7 +525,7 @@ de:{
  shot1_cap:"Live-TV-Vorschau",shot2_cap:"Sendermenü",shot3_cap:"Senderliste",shot4_cap:"Einstellungen",
  cta_h2:"Bereit?",cta_p:"Installieren, eigene Liste hinzufügen, loslegen. Einrichtung dauert 2 Minuten.",cta_btn:"Jetzt herunterladen",
  footer_github:"GitHub-Seite",footer_account:"Mein Konto (Web-Panel)"},
-fr:{
+fr:{gal_h2:"Aperçus du design",gal_p:"Exemples de l'interface Globale.tv et courte vidéo de présentation.",
  faq_title:"Questions fréquentes",
  faq_alternative_q:"Globale.tv peut-il remplacer TiviMate ?",
  faq_alternative_a:"Globale.tv est un lecteur IPTV pour Android TV conçu pour la télécommande. Il prend en charge vos listes M3U et Xtream, le guide TV et les favoris. Il fonctionne aussi sur Google TV et Fire TV Stick.",
@@ -521,7 +560,7 @@ fr:{
  shot1_cap:"Aperçu de la TV en direct",shot2_cap:"Menu des chaînes",shot3_cap:"Liste des chaînes",shot4_cap:"Paramètres",
  cta_h2:"Prêt ?",cta_p:"Installe, ajoute ta liste, regarde. L'installation prend 2 minutes.",cta_btn:"Télécharger maintenant",
  footer_github:"Page GitHub",footer_account:"Mon compte (panneau web)"},
-ru:{
+ru:{gal_h2:"Превью дизайна",gal_p:"Примеры интерфейса Globale.tv и короткое видео-презентация.",
  faq_title:"Частые вопросы",
  faq_alternative_q:"Можно ли использовать Globale.tv как альтернативу TiviMate?",
  faq_alternative_a:"Globale.tv — IPTV-плеер для Android TV с управлением с пульта. Он поддерживает ваши плейлисты M3U и Xtream, телегид и избранное. Он также работает на Google TV и Fire TV Stick.",
@@ -556,7 +595,7 @@ ru:{
  shot1_cap:"Предпросмотр прямого эфира",shot2_cap:"Меню каналов",shot3_cap:"Список каналов",shot4_cap:"Настройки",
  cta_h2:"Готовы?",cta_p:"Установи, добавь свой плейлист, начни смотреть. Настройка занимает 2 минуты.",cta_btn:"Скачать сейчас",
  footer_github:"Страница GitHub",footer_account:"Мой аккаунт (веб-панель)"},
-ar:{
+ar:{gal_h2:"معاينات التصميم",gal_p:"نماذج من واجهة Globale.tv وفيديو تعريفي قصير.",
  faq_title:"الأسئلة الشائعة",
  faq_alternative_q:"هل يمكن استخدام Globale.tv بديلاً عن TiviMate؟",
  faq_alternative_a:"Globale.tv مشغّل IPTV لأجهزة Android TV يدعم جهاز التحكم وقوائم M3U وXtream الخاصة بك ودليل البرامج والمفضلة. ويعمل أيضاً على Google TV وFire TV Stick.",
