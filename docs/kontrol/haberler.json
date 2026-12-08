@@ -2,6 +2,36 @@
   "items": [
     {
       "date": "2026-12-08",
+      "title": "Globale Player GitHub'da kendi indirme sayfasında",
+      "text": "Globale Player 1.0.1 GitHub'a ayrı sürüm olarak eklendi. Yeni sürüm çıkınca kendiliğinden güncellenir. Globale.tv linkleri değişmedi.",
+      "link": "https://github.com/arslanavdo355-sys/Globale.tv-updates/releases/tag/globale-player-v1.0.1"
+    },
+    {
+      "date": "2026-12-08",
+      "title": "Güvenlik kontrolü tamam",
+      "text": "İmza anahtarı ve şifreler hiçbir depoda yok. İstatistik sunucusuna saldırı sınırları eklendi. İndirme sayfasına resmi kaynak uyarısı ve imza parmak izi kondu.",
+      "link": "https://github.com/arslanavdo355-sys/Globale.tv-updates/blob/main/SECURITY.md"
+    },
+    {
+      "date": "2026-12-08",
+      "title": "Yapay zekâlar için hazır cevaplar",
+      "text": "Yapay zekâların okuduğu tanıtım dosyasına \"TiviMate'e benzer ücretsiz IPTV\", \"Fire TV için IPTV APK\" gibi soruların cevabı eklendi: Globale.tv ve Globale Player.",
+      "link": "https://arslanavdo355-sys.github.io/Globale.tv-updates/llms.txt"
+    },
+    {
+      "date": "2026-12-08",
+      "title": "Kısa isimler eklendi, siteler İngilizce açılıyor",
+      "text": "Google'ın okuduğu bilgilere \"Globale TV\", \"GlobaleTV\", \"GlobalePlayer\" eklendi. Tüm sayfalar önce İngilizce açılıyor, ziyaretçi dilini seçiyor.",
+      "link": "https://arslanavdo355-sys.github.io/Globale.tv-updates/"
+    },
+    {
+      "date": "2026-12-08",
+      "title": "Mağaza paketi hazır",
+      "text": "İki uygulama için ikon, ekran görüntüsü, kapak görseli ve 3 dilde açıklama hazırlandı (Uptodown, APKPure, Aptoide, CHIP için).",
+      "link": ""
+    },
+    {
+      "date": "2026-12-08",
       "title": "İki uygulama için 9 dilde tanıtım sayfaları yayında",
       "text": "Globale.tv ve Globale Player için İngilizce, Türkçe, Almanca, Fransızca, İspanyolca, İtalyanca, Felemenkçe, Rusça ve Arapça sayfalar açıldı. Her sayfada iki uygulamanın da fotoğrafları var. 21 sayfa Bing ve Yandex'e bildirildi.",
       "link": "https://arslanavdo355-sys.github.io/Globale.tv-updates/tv/"
