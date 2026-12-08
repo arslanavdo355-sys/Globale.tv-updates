@@ -221,7 +221,18 @@
   </section>
 
   <section>
-    <div class="sec-label">Kullanım (açılış / kapanış)</div>
+    <div class="sec-label">📱 Globale.player (telefon ve tablet)</div>
+    <div class="use-grid" style="margin-bottom:10px">
+      <div class="stat"><div class="label">Kuran cihaz</div><div class="value" id="pDevices">—</div></div>
+      <div class="stat"><div class="label">Son 24 saat</div><div class="value" id="pActive24">—</div></div>
+      <div class="stat"><div class="label">Son 7 gün</div><div class="value" id="pActive7">—</div></div>
+      <div class="stat"><div class="label">Toplam açılış</div><div class="value" id="pOpens">—</div></div>
+    </div>
+    <div class="muted" style="padding:0 4px 6px;font-size:13px">Uygulamayı kurup en az bir kez açan cihazlar sayılır (1.0.1 ve sonrası).</div>
+  </section>
+
+  <section>
+    <div class="sec-label">📺 Globale.tv kullanım (açılış / kapanış)</div>
     <div class="use-grid" style="margin-bottom:10px">
       <div class="stat"><div class="label">Toplam cihaz</div><div class="value" id="uDevices">—</div></div>
       <div class="stat"><div class="label">Son 24 saat</div><div class="value" id="uActive24">—</div></div>
@@ -447,7 +458,20 @@
   }
   function renderUsage(d){
     showKeyBox(false);
-    var t = d.totals || {};
+    var all = d.devices || [];
+    var isP = function(x){ return String(x.version || '').indexOf('player-') === 0; };
+    var DAYMS = 864e5, nowMs = Date.now();
+    function sums(list){ return {
+      devices: list.length,
+      active24: list.filter(function(x){ return nowMs - Date.parse(x.last) < DAYMS; }).length,
+      active7: list.filter(function(x){ return nowMs - Date.parse(x.last) < 7 * DAYMS; }).length,
+      opens: list.reduce(function(s, x){ return s + (x.opens || 0); }, 0) }; }
+    var pt = sums(all.filter(isP));
+    document.getElementById('pDevices').textContent = fmt(pt.devices);
+    document.getElementById('pActive24').textContent = fmt(pt.active24);
+    document.getElementById('pActive7').textContent = fmt(pt.active7);
+    document.getElementById('pOpens').textContent = fmt(pt.opens);
+    var t = sums(all.filter(function(x){ return !isP(x); }));
     document.getElementById('uDevices').textContent = fmt(t.devices || 0);
     document.getElementById('uActive24').textContent = fmt(t.active24 || 0);
     document.getElementById('uActive7').textContent = fmt(t.active7 || 0);
