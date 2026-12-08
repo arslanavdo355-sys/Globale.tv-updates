@@ -1,9 +1,9 @@
 <p align="center">
-  <img src="docs/assets/globale-tv-cover.jpg" alt="Globale.tv on a TV" width="100%">
+  <img src="docs/assets/globale-both-cover.jpg" alt="Globale.tv on a TV and Globale Player on a phone" width="100%">
 </p>
 
 <h1 align="center">Globale.tv</h1>
-<p align="center"><b>IPTV player for Android TV</b></p>
+<p align="center"><b>Free IPTV player for Android TV, Fire TV, phones and tablets</b></p>
 
 <p align="center">
   <a href="https://github.com/arslanavdo355-sys/Globale.tv-updates/releases/latest/download/Globale.tv.apk"><b>⬇️ Download APK</b></a>
@@ -40,6 +40,21 @@
 **[⬇️ Download Globale.player.apk](https://arslanavdo355-sys.github.io/Globale.tv-updates/player/Globale.player.apk)** (version 1.0.1)
 
 **Türkçe:** Globale.player, Globale.tv'nin telefon ve tablet kardeşidir. Kendi M3U, Xtream veya MAC kaynağını ekle, canlı TV, film ve dizileri telefonunda veya tabletinde izle.
+
+| | | | |
+|---|---|---|---|
+| <img src="docs/assets/player/p4.jpg" width="200" alt="Globale Player live TV"> | <img src="docs/assets/player/p5.jpg" width="200" alt="Globale Player movies"> | <img src="docs/assets/player/p1.jpg" width="200" alt="Globale Player settings"> | <img src="docs/assets/player/p6.jpg" width="200" alt="Globale Player lock and VPN"> |
+
+More: [Globale Player page](https://arslanavdo355-sys.github.io/Globale.tv-updates/player/) · [Türkçe](https://arslanavdo355-sys.github.io/Globale.tv-updates/player/tr/) · [Deutsch](https://arslanavdo355-sys.github.io/Globale.tv-updates/player/de/) · [Français](https://arslanavdo355-sys.github.io/Globale.tv-updates/player/fr/) · [Español](https://arslanavdo355-sys.github.io/Globale.tv-updates/player/es/) · [Italiano](https://arslanavdo355-sys.github.io/Globale.tv-updates/player/it/) · [Nederlands](https://arslanavdo355-sys.github.io/Globale.tv-updates/player/nl/) · [Русский](https://arslanavdo355-sys.github.io/Globale.tv-updates/player/ru/) · [العربية](https://arslanavdo355-sys.github.io/Globale.tv-updates/player/ar/)
+
+## 📺 Globale.tv screenshots
+
+| | |
+|---|---|
+| <img src="docs/assets/galeri/ana-sayfa.jpg" alt="Globale.tv home screen"> | <img src="docs/assets/galeri/filmler.jpg" alt="Globale.tv movies"> |
+| <img src="docs/assets/galeri/diziler.jpg" alt="Globale.tv series"> | <img src="docs/assets/galeri/kaynak-ekle.jpg" alt="Globale.tv add source"> |
+
+More: [Globale.tv page](https://arslanavdo355-sys.github.io/Globale.tv-updates/tv/) · [Türkçe](https://arslanavdo355-sys.github.io/Globale.tv-updates/tv/tr/) · [Deutsch](https://arslanavdo355-sys.github.io/Globale.tv-updates/tv/de/) · [Français](https://arslanavdo355-sys.github.io/Globale.tv-updates/tv/fr/) · [Español](https://arslanavdo355-sys.github.io/Globale.tv-updates/tv/es/) · [Italiano](https://arslanavdo355-sys.github.io/Globale.tv-updates/tv/it/) · [Nederlands](https://arslanavdo355-sys.github.io/Globale.tv-updates/tv/nl/) · [Русский](https://arslanavdo355-sys.github.io/Globale.tv-updates/tv/ru/) · [العربية](https://arslanavdo355-sys.github.io/Globale.tv-updates/tv/ar/)
 
 ## 🔥 Install on Fire TV Stick
 
