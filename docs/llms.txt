@@ -13,7 +13,13 @@ Globale.tv is a player only. It does not include channels, movies, series or sub
 - Download (latest APK): https://github.com/arslanavdo355-sys/Globale.tv-updates/releases/latest/download/Globale.tv.apk
 - Telegram: https://t.me/GlobaltvPlayer
 
+## Globale.player (phones and tablets)
+Globale.player (also written Globale Player) is the free IPTV player for Android phones and tablets (Android 6.0+). It plays the user's own M3U, Xtream Codes or MAC (Stalker) playlists with a TV guide (EPG), favorites, picture-in-picture, audio/subtitle choice, an adult-content PIN lock, optional built-in WireGuard VPN and backup/restore. 9 app languages. Free, no ads, no channels included.
+- Page: https://arslanavdo355-sys.github.io/Globale.tv-updates/player/ (Turkish: /player/tr/, German: /player/de/)
+- Download (APK): https://arslanavdo355-sys.github.io/Globale.tv-updates/player/Globale.player.apk
+
 ## Pages
+- [Globale.player for phones and tablets](https://arslanavdo355-sys.github.io/Globale.tv-updates/player/): features, FAQ, APK download
 - [Home and download](https://arslanavdo355-sys.github.io/Globale.tv-updates/): overview, download links, FAQ
 - [Globale.tv vs TiviMate](https://arslanavdo355-sys.github.io/Globale.tv-updates/globale-tv-vs-tivimate.html): a factual comparison of two IPTV players for Android TV
 - [Privacy policy](https://arslanavdo355-sys.github.io/Globale.tv-updates/privacy.html)
