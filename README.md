@@ -33,6 +33,14 @@
 | Download page | [arslanavdo355-sys.github.io/Globale.tv-updates](https://arslanavdo355-sys.github.io/Globale.tv-updates/) |
 | All versions | [Releases](https://github.com/arslanavdo355-sys/Globale.tv-updates/releases) |
 
+## 📱 Globale.player for phones and tablets
+
+**Globale.player** is the phone and tablet companion to Globale.tv. Add your own M3U, Xtream or MAC (Stalker) source and watch live TV, movies and series on your Android phone or tablet. Side-by-side player on tablets, full-screen landscape on phones. Android 6.0 or newer.
+
+**[⬇️ Download Globale.player.apk](https://arslanavdo355-sys.github.io/Globale.tv-updates/apk/Globale.player.apk)** (test version 0.6.1)
+
+**Türkçe:** Globale.player, Globale.tv'nin telefon ve tablet kardeşidir. Kendi M3U, Xtream veya MAC kaynağını ekle, canlı TV, film ve dizileri telefonunda veya tabletinde izle.
+
 ## 🔥 Install on Fire TV Stick
 
 1. On Fire TV Stick, open **Settings → My Fire TV → Developer Options**, turn **"Apps from Unknown Sources"** **on**.
