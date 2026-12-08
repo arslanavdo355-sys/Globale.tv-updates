@@ -1,14 +1,51 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <url>
     <loc>https://arslanavdo355-sys.github.io/Globale.tv-updates/</loc>
+    <lastmod>2026-12-08</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>1.0</priority>
   </url>
   <url>
-    <loc>https://arslanavdo355-sys.github.io/Globale.tv-updates/privacy.html</loc>
+    <loc>https://arslanavdo355-sys.github.io/Globale.tv-updates/player/</loc>
+    <lastmod>2026-12-08</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://arslanavdo355-sys.github.io/Globale.tv-updates/player/"/>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://arslanavdo355-sys.github.io/Globale.tv-updates/player/tr/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://arslanavdo355-sys.github.io/Globale.tv-updates/player/de/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://arslanavdo355-sys.github.io/Globale.tv-updates/player/"/>
+  </url>
+  <url>
+    <loc>https://arslanavdo355-sys.github.io/Globale.tv-updates/player/tr/</loc>
+    <lastmod>2026-12-08</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://arslanavdo355-sys.github.io/Globale.tv-updates/player/"/>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://arslanavdo355-sys.github.io/Globale.tv-updates/player/tr/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://arslanavdo355-sys.github.io/Globale.tv-updates/player/de/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://arslanavdo355-sys.github.io/Globale.tv-updates/player/"/>
+  </url>
+  <url>
+    <loc>https://arslanavdo355-sys.github.io/Globale.tv-updates/player/de/</loc>
+    <lastmod>2026-12-08</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://arslanavdo355-sys.github.io/Globale.tv-updates/player/"/>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://arslanavdo355-sys.github.io/Globale.tv-updates/player/tr/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://arslanavdo355-sys.github.io/Globale.tv-updates/player/de/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://arslanavdo355-sys.github.io/Globale.tv-updates/player/"/>
   </url>
   <url>
     <loc>https://arslanavdo355-sys.github.io/Globale.tv-updates/globale-tv-vs-tivimate.html</loc>
+    <lastmod>2026-12-08</lastmod>
     <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://arslanavdo355-sys.github.io/Globale.tv-updates/privacy.html</loc>
+    <lastmod>2026-12-08</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.3</priority>
   </url>
 </urlset>
