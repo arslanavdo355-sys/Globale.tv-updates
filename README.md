@@ -100,3 +100,10 @@ If you want a remote-friendly IPTV player for Android TV, Globale.tv supports yo
 
 ## Roadmap
 - 🔜 **LG webOS** support is planned next
+
+## 🔒 Official downloads and security
+
+- Only download Globale.tv and Globale Player from this repository or from [arslanavdo355-sys.github.io/Globale.tv-updates](https://arslanavdo355-sys.github.io/Globale.tv-updates/). Copies on other sites may be modified.
+- Globale Player is signed with our permanent key. Android refuses to install an update signed with any other key, so a tampered copy cannot replace the real app.
+- Globale Player signing certificate SHA-256: `C9:B8:DB:4C:2D:1C:27:AC:9C:23:AC:F9:BB:DB:E6:57:22:65:86:33:4D:8B:2E:6D:85:83:8A:EF:A0:D3:4C:E0`
+- Found a security problem? See [SECURITY.md](SECURITY.md).
