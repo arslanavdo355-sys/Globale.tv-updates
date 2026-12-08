@@ -2,6 +2,12 @@
   "items": [
     {
       "date": "2026-12-08",
+      "title": "İki uygulama da APK mağazalarına gönderildi",
+      "text": "Globale TV 5.2.88: Aptoide, APKPure, Uptodown. Globale Player 1.0.1: APKPure, Uptodown. Hepsi incelemede, onay gelince kendiliğinden yayına girer.",
+      "link": "https://arslanavdo355-sys.github.io/Globale.tv-updates/magaza/indir.html"
+    },
+    {
+      "date": "2026-12-08",
       "title": "Globale Player GitHub'da kendi indirme sayfasında",
       "text": "Globale Player 1.0.1 GitHub'a ayrı sürüm olarak eklendi. Yeni sürüm çıkınca kendiliğinden güncellenir. Globale.tv linkleri değişmedi.",
       "link": "https://github.com/arslanavdo355-sys/Globale.tv-updates/releases/tag/globale-player-v1.0.1"
