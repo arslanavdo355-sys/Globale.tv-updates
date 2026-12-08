@@ -164,6 +164,28 @@
   </section>
 
   <section>
+    <div class="sec-label">🌐 Toplam · iki uygulama, tüm mağazalar ve site</div>
+    <div class="stats">
+      <div class="stat"><div class="label">Toplam kuran</div><div class="value" id="sumDev">—</div></div>
+      <div class="stat"><div class="label">Bugün yeni</div><div class="value" id="sumNew1">—</div></div>
+      <div class="stat"><div class="label">7 günde yeni</div><div class="value" id="sumNew7">—</div></div>
+      <div class="stat"><div class="label">Son 24 saat aktif</div><div class="value" id="sumA24">—</div></div>
+      <div class="stat"><div class="label">Son 7 gün aktif</div><div class="value" id="sumA7">—</div></div>
+      <div class="stat"><div class="label">Toplam açılış</div><div class="value" id="sumOpens">—</div></div>
+    </div>
+    <div class="muted" style="padding:8px 4px 0;font-size:12px">Uygulama ilk açıldığında sayılır, nereden indirildiği fark etmez: site, Aptoide, APKPure, Uptodown ve diğerleri hepsi bu toplamda.</div>
+  </section>
+  <script>
+  (function(){
+    var keys=['Dev','New1','New7','A24','A7','Opens'];
+    function n(id){var e=document.getElementById(id);if(!e)return null;var v=parseInt((e.textContent||'').replace(/[^0-9]/g,''),10);return isNaN(v)?null:v;}
+    function upd(){keys.forEach(function(k){var a=n('ovTv'+k),b=n('ovPl'+k),o=document.getElementById('sum'+k);if(!o)return;if(a===null&&b===null){o.textContent='—';return;}o.textContent=((a||0)+(b||0)).toLocaleString('tr-TR');});}
+    function start(){var mo=new MutationObserver(upd);keys.forEach(function(k){['ovTv','ovPl'].forEach(function(p){var e=document.getElementById(p+k);if(e)mo.observe(e,{childList:true,characterData:true,subtree:true});});});upd();}
+    if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
+  })();
+  </script>
+
+  <section>
     <div class="sec-label">📊 Genel bakış · 📺 Globale.tv</div>
     <div class="ov">
       <div class="stat"><div class="label">Toplam kuran</div><div class="value" id="ovTvDev">—</div></div>
