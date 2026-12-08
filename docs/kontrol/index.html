@@ -114,6 +114,11 @@
   .key-form{display:flex; gap:8px; padding:14px; flex-wrap:wrap}
   .key-form input{flex:1 1 200px; min-width:0; background:var(--bg2); color:var(--fg); border:1px solid var(--card-border); border-radius:10px; padding:10px 12px; font:inherit}
   .muted{color:var(--fg-dim); font-size:13px; padding:14px}
+  .ov{display:grid; grid-template-columns:repeat(4,1fr); gap:8px}
+  .ov .stat{padding:10px 10px; border-radius:14px}
+  .ov .stat .label{font-size:9.5px; letter-spacing:.02em; line-height:1.25; min-height:24px}
+  .ov .stat .value{font-size:19px}
+  .ov .stat .value.small{font-size:13px}
 </style>
 </head>
 <body>
@@ -123,9 +128,170 @@
     <div class="logo-dot">G</div>
     <div>
       <h1>Kontrol Merkezi</h1>
-      <div class="sub">Globale.tv</div>
+      <div class="sub">Globale.tv · Globale.player · tüm uygulamalar ve siteler</div>
     </div>
   </header>
+
+  <section>
+    <div class="sec-label">📊 Genel bakış · 📺 Globale.tv</div>
+    <div class="ov">
+      <div class="stat"><div class="label">Toplam kuran</div><div class="value" id="ovTvDev">—</div></div>
+      <div class="stat"><div class="label">Bugün yeni</div><div class="value" id="ovTvNew1">—</div></div>
+      <div class="stat"><div class="label">7 günde yeni</div><div class="value" id="ovTvNew7">—</div></div>
+      <div class="stat"><div class="label">Son 24 saat aktif</div><div class="value" id="ovTvA24">—</div></div>
+      <div class="stat"><div class="label">Son 7 gün aktif</div><div class="value" id="ovTvA7">—</div></div>
+      <div class="stat"><div class="label">Bıraktı (30+ gün)</div><div class="value" id="ovTvGone">—</div></div>
+      <div class="stat"><div class="label">Toplam açılış</div><div class="value" id="ovTvOpens">—</div></div>
+      <div class="stat"><div class="label">Yayındaki sürüm</div><div class="value small" id="ovTvVer">—</div></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-label">📊 Genel bakış · 📱 Globale.player</div>
+    <div class="ov">
+      <div class="stat"><div class="label">Toplam kuran</div><div class="value" id="ovPlDev">—</div></div>
+      <div class="stat"><div class="label">Bugün yeni</div><div class="value" id="ovPlNew1">—</div></div>
+      <div class="stat"><div class="label">7 günde yeni</div><div class="value" id="ovPlNew7">—</div></div>
+      <div class="stat"><div class="label">Son 24 saat aktif</div><div class="value" id="ovPlA24">—</div></div>
+      <div class="stat"><div class="label">Son 7 gün aktif</div><div class="value" id="ovPlA7">—</div></div>
+      <div class="stat"><div class="label">Bıraktı (30+ gün)</div><div class="value" id="ovPlGone">—</div></div>
+      <div class="stat"><div class="label">Toplam açılış</div><div class="value" id="ovPlOpens">—</div></div>
+      <div class="stat"><div class="label">Yayındaki sürüm</div><div class="value small" id="ovPlVer">—</div></div>
+    </div>
+    <div class="muted" id="ovHint" style="padding:8px 4px 0;font-size:12px">Sayılar anonimdir: sadece kaç cihazın kurduğu ve açtığı görünür, kimin ne izlediği görünmez. "Bıraktı" = 30 günden uzun süredir açmayan cihaz (büyük ihtimalle sildi).</div>
+  </section>
+
+  <section>
+    <div class="sec-label">📦 Tüm APK'lar</div>
+    <div class="card-group">
+      <div class="row">
+        <div class="ico">📺</div>
+        <div class="info">
+          <div class="t">Globale.tv (Android TV, Fire TV)</div>
+          <div class="s"><span id="apkTvInfo">yükleniyor…</span></div>
+        </div>
+        <div class="btns"><button class="btn ghost" data-copy="https://arslanavdo355-sys.github.io/Globale.tv-updates/apk/Globale.tv.apk">Kopyala</button><button class="btn primary" data-share="https://arslanavdo355-sys.github.io/Globale.tv-updates/apk/Globale.tv.apk" data-share-title="Globale.tv indir">Paylaş</button></div>
+      </div>
+      <div class="row">
+        <div class="ico">🖥️</div>
+        <div class="info">
+          <div class="t">Globale.tv x86 (Intel kutular)</div>
+          <div class="s">Intel/x86 Android kutular için</div>
+        </div>
+        <div class="btns"><button class="btn ghost" data-copy="https://github.com/arslanavdo355-sys/Globale.tv-updates/releases/latest/download/Globale.tv-x86_64.apk">Kopyala</button></div>
+      </div>
+      <div class="row">
+        <div class="ico">📱</div>
+        <div class="info">
+          <div class="t">Globale.player (telefon ve tablet)</div>
+          <div class="s"><span id="apkPlInfo">yükleniyor…</span></div>
+        </div>
+        <div class="btns"><button class="btn ghost" data-copy="https://arslanavdo355-sys.github.io/Globale.tv-updates/player/Globale.player.apk">Kopyala</button><button class="btn primary" data-share="https://arslanavdo355-sys.github.io/Globale.tv-updates/player/Globale.player.apk" data-share-title="Globale.player indir">Paylaş</button></div>
+      </div>
+      <div class="row">
+        <div class="ico">🧪</div>
+        <div class="info">
+          <div class="t">Globale.tv test kanalı (sadece sen)</div>
+          <div class="s"><span id="apkTvTest">—</span></div>
+        </div>
+        <div class="btns"><button class="btn ghost" data-open="https://github.com/arslanavdo355-sys/globale.tv/releases">Aç</button></div>
+      </div>
+      <div class="row">
+        <div class="ico">🧪</div>
+        <div class="info">
+          <div class="t">Globale.player test APK (sadece sen)</div>
+          <div class="s">gizli repo, GitHub girişi gerekir</div>
+        </div>
+        <div class="btns"><button class="btn ghost" data-open="https://github.com/arslanavdo355-sys/globale-player/raw/imza-kontrol/kontrol/Globale.player-test.apk">İndir</button></div>
+      </div>
+      <div class="row">
+        <div class="ico">🎛️</div>
+        <div class="info">
+          <div class="t">Kontrol Merkezi (bu uygulama)</div>
+          <div class="s">kişisel APK · Globale.tv reposunda derlenir</div>
+        </div>
+        <div class="btns"><button class="btn ghost" data-open="https://github.com/arslanavdo355-sys/globale.tv/actions/workflows/kontrol-merkezi.yml">Aç</button></div>
+      </div>
+      <div class="row">
+        <div class="ico">🛠️</div>
+        <div class="info">
+          <div class="t">Derlemeler (CI)</div>
+          <div class="s">Globale.tv ve Globale.player</div>
+        </div>
+        <div class="btns"><button class="btn ghost" data-open="https://github.com/arslanavdo355-sys/globale.tv/actions">TV</button><button class="btn ghost" data-open="https://github.com/arslanavdo355-sys/globale-player/actions">Player</button></div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-label">🌍 Tüm web siteleri</div>
+    <div class="card-group">
+      <div class="row">
+        <div class="ico">🌐</div>
+        <div class="info">
+          <div class="t"><span class="dot" id="wsMain"></span> İndirme sitesi</div>
+          <div class="s" id="wsMainT">arslanavdo355-sys.github.io/Globale.tv-updates</div>
+        </div>
+        <div class="btns"><button class="btn ghost" data-copy="https://arslanavdo355-sys.github.io/Globale.tv-updates/">Kopyala</button><button class="btn ghost" data-open="https://arslanavdo355-sys.github.io/Globale.tv-updates/">Aç</button></div>
+      </div>
+      <div class="row">
+        <div class="ico">📱</div>
+        <div class="info">
+          <div class="t"><span class="dot" id="wsPlayer"></span> Globale.player sayfası</div>
+          <div class="s" id="wsPlayerT">…/Globale.tv-updates/#globale-player</div>
+        </div>
+        <div class="btns"><button class="btn ghost" data-copy="https://arslanavdo355-sys.github.io/Globale.tv-updates/#globale-player">Kopyala</button><button class="btn ghost" data-open="https://arslanavdo355-sys.github.io/Globale.tv-updates/#globale-player">Aç</button></div>
+      </div>
+      <div class="row">
+        <div class="ico">🔒</div>
+        <div class="info">
+          <div class="t"><span class="dot" id="wsPriv"></span> Gizlilik politikası</div>
+          <div class="s" id="wsPrivT">…/privacy.html</div>
+        </div>
+        <div class="btns"><button class="btn ghost" data-copy="https://arslanavdo355-sys.github.io/Globale.tv-updates/privacy.html">Kopyala</button><button class="btn ghost" data-open="https://arslanavdo355-sys.github.io/Globale.tv-updates/privacy.html">Aç</button></div>
+      </div>
+      <div class="row">
+        <div class="ico">🆚</div>
+        <div class="info">
+          <div class="t"><span class="dot" id="wsVs"></span> TiviMate alternatifi sayfası</div>
+          <div class="s" id="wsVsT">…/globale-tv-vs-tivimate.html</div>
+        </div>
+        <div class="btns"><button class="btn ghost" data-copy="https://arslanavdo355-sys.github.io/Globale.tv-updates/globale-tv-vs-tivimate.html">Kopyala</button><button class="btn ghost" data-open="https://arslanavdo355-sys.github.io/Globale.tv-updates/globale-tv-vs-tivimate.html">Aç</button></div>
+      </div>
+      <div class="row">
+        <div class="ico">👥</div>
+        <div class="info">
+          <div class="t"><span class="dot" id="wsPanel"></span> Müşteri Paneli</div>
+          <div class="s" id="wsPanelT">gtvpanel.vercel.app</div>
+        </div>
+        <div class="btns"><button class="btn ghost" data-copy="https://gtvpanel.vercel.app/">Kopyala</button><button class="btn ghost" data-open="https://gtvpanel.vercel.app/">Aç</button></div>
+      </div>
+      <div class="row">
+        <div class="ico">📝</div>
+        <div class="info">
+          <div class="t"><span class="dot" id="wsForm"></span> Şikayet formu (test)</div>
+          <div class="s" id="wsFormT">globale-sikayet-test.netlify.app</div>
+        </div>
+        <div class="btns"><button class="btn ghost" data-copy="https://globale-sikayet-test.netlify.app">Kopyala</button><button class="btn ghost" data-open="https://globale-sikayet-test.netlify.app">Aç</button></div>
+      </div>
+      <div class="row">
+        <div class="ico">📊</div>
+        <div class="info">
+          <div class="t"><span class="dot" id="wsStats"></span> İstatistik sunucusu</div>
+          <div class="s" id="wsStatsT">globale-stats.onrender.com</div>
+        </div>
+        <div class="btns"><button class="btn ghost" data-copy="https://globale-stats.onrender.com/">Kopyala</button><button class="btn ghost" data-open="https://globale-stats.onrender.com/">Aç</button></div>
+      </div>
+      <div class="row">
+        <div class="ico">🔄</div>
+        <div class="info">
+          <div class="t"><span class="dot" id="wsFeed"></span> Güncelleme dosyası (Globale.player)</div>
+          <div class="s" id="wsFeedT">…/player/version.json</div>
+        </div>
+        <div class="btns"><button class="btn ghost" data-copy="https://arslanavdo355-sys.github.io/Globale.tv-updates/player/version.json">Kopyala</button><button class="btn ghost" data-open="https://arslanavdo355-sys.github.io/Globale.tv-updates/player/version.json">Aç</button></div>
+      </div>
+    </div>
+  </section>
 
   <section>
     <div class="sec-label">Durum</div>
@@ -221,58 +387,7 @@
   </section>
 
   <section>
-    <div class="sec-label">📱 Globale.player APK Dağıtımı</div>
-    <div class="card-group">
-      <div class="row">
-        <div class="ico">⬇️</div>
-        <div class="info">
-          <div class="t">İndirme Linki</div>
-          <div class="s">arslanavdo355-sys.github.io/…/player/Globale.player.apk</div>
-        </div>
-        <div class="btns">
-          <button class="btn ghost" data-copy="https://arslanavdo355-sys.github.io/Globale.tv-updates/player/Globale.player.apk">Kopyala</button>
-          <button class="btn primary" data-share="https://arslanavdo355-sys.github.io/Globale.tv-updates/player/Globale.player.apk" data-share-title="Globale.player indir">Paylaş</button>
-        </div>
-      </div>
-      <div class="row">
-        <div class="ico">🏷️</div>
-        <div class="info">
-          <div class="t">Yayındaki Sürüm</div>
-          <div class="s" id="pVerText">yükleniyor…</div>
-        </div>
-      </div>
-      <div class="row">
-        <div class="ico">🧪</div>
-        <div class="info">
-          <div class="t">Test APK (sadece sen)</div>
-          <div class="s">gizli repo, GitHub girişi gerekir</div>
-        </div>
-        <div class="btns"><button class="btn ghost" data-open="https://github.com/arslanavdo355-sys/globale-player/raw/imza-kontrol/kontrol/Globale.player-test.apk">İndir</button></div>
-      </div>
-      <div class="row">
-        <div class="ico">🐙</div>
-        <div class="info">
-          <div class="t">Kaynak kod ve derlemeler</div>
-          <div class="s">özel repo · globale-player</div>
-        </div>
-        <div class="btns"><button class="btn ghost" data-open="https://github.com/arslanavdo355-sys/globale-player/actions">Aç</button></div>
-      </div>
-    </div>
-  </section>
-
-  <section>
-    <div class="sec-label">📱 Globale.player (telefon ve tablet)</div>
-    <div class="use-grid" style="margin-bottom:10px">
-      <div class="stat"><div class="label">Kuran cihaz</div><div class="value" id="pDevices">—</div></div>
-      <div class="stat"><div class="label">Son 24 saat</div><div class="value" id="pActive24">—</div></div>
-      <div class="stat"><div class="label">Son 7 gün</div><div class="value" id="pActive7">—</div></div>
-      <div class="stat"><div class="label">Toplam açılış</div><div class="value" id="pOpens">—</div></div>
-    </div>
-    <div class="muted" style="padding:0 4px 6px;font-size:13px">Uygulamayı kurup en az bir kez açan cihazlar sayılır (1.0.1 ve sonrası).</div>
-  </section>
-
-  <section>
-    <div class="sec-label">📺 Globale.tv kullanım (açılış / kapanış)</div>
+    <div class="sec-label">📺 Globale.tv ayrıntılı kullanım</div>
     <div class="use-grid" style="margin-bottom:10px">
       <div class="stat"><div class="label">Toplam cihaz</div><div class="value" id="uDevices">—</div></div>
       <div class="stat"><div class="label">Son 24 saat</div><div class="value" id="uActive24">—</div></div>
@@ -506,11 +621,7 @@
       active24: list.filter(function(x){ return nowMs - Date.parse(x.last) < DAYMS; }).length,
       active7: list.filter(function(x){ return nowMs - Date.parse(x.last) < 7 * DAYMS; }).length,
       opens: list.reduce(function(s, x){ return s + (x.opens || 0); }, 0) }; }
-    var pt = sums(all.filter(isP));
-    document.getElementById('pDevices').textContent = fmt(pt.devices);
-    document.getElementById('pActive24').textContent = fmt(pt.active24);
-    document.getElementById('pActive7').textContent = fmt(pt.active7);
-    document.getElementById('pOpens').textContent = fmt(pt.opens);
+    renderOverview(all, isP);
     var t = sums(all.filter(function(x){ return !isP(x); }));
     document.getElementById('uDevices').textContent = fmt(t.devices || 0);
     document.getElementById('uActive24').textContent = fmt(t.active24 || 0);
@@ -557,12 +668,57 @@
     document.getElementById('uKey').value = '';
     loadUsage();
   });
-  document.getElementById('refreshBtn').addEventListener('click', function(){ loadStats(); loadUsage(); });
+  document.getElementById('refreshBtn').addEventListener('click', function(){ loadStats(); loadUsage(); loadApks(); loadSites(); });
+
+  function renderOverview(all, isP){
+    var DAY = 864e5, now = Date.now();
+    function fill(pref, list){
+      function c(f){ return list.filter(f).length; }
+      var set = function(k, v){ var e = document.getElementById('ov' + pref + k); if(e) e.textContent = v; };
+      set('Dev', fmt(list.length));
+      set('New1', fmt(c(function(x){ return now - Date.parse(x.first) < DAY; })));
+      set('New7', fmt(c(function(x){ return now - Date.parse(x.first) < 7 * DAY; })));
+      set('A24', fmt(c(function(x){ return now - Date.parse(x.last) < DAY; })));
+      set('A7', fmt(c(function(x){ return now - Date.parse(x.last) < 7 * DAY; })));
+      set('Gone', fmt(c(function(x){ return now - Date.parse(x.last) >= 30 * DAY; })));
+      set('Opens', fmt(list.reduce(function(s, x){ return s + (x.opens || 0); }, 0)));
+    }
+    fill('Tv', all.filter(function(x){ return !isP(x); }));
+    fill('Pl', all.filter(isP));
+  }
+  function mb(n){ return (n / 1048576).toFixed(1).replace('.', ',') + ' MB'; }
+  function loadApks(){
+    fetch('../player/version.json?t=' + Date.now(), { cache: 'no-store' }).then(function(r){ return r.json(); }).then(function(v){
+      document.getElementById('ovPlVer').textContent = 'v' + v.versionName;
+      return fetch('../player/Globale.player.apk', { method: 'HEAD', cache: 'no-store' }).then(function(h){
+        var n = +h.headers.get('content-length') || 0;
+        document.getElementById('apkPlInfo').textContent = 'v' + v.versionName + ' (kod ' + v.versionCode + ')' + (n ? ' · ' + mb(n) : '') + ' · uygulama içi güncelleme açık';
+      });
+    }).catch(function(){ document.getElementById('apkPlInfo').textContent = 'bilgi alınamadı'; });
+    fetch(GH + 'Globale.tv-updates/releases/latest', { cache: 'no-store' }).then(function(r){ return r.json(); }).then(function(rel){
+      var a = (rel.assets || []).filter(function(x){ return x.name === 'Globale.tv.apk'; })[0];
+      document.getElementById('ovTvVer').textContent = rel.tag_name || '—';
+      document.getElementById('apkTvInfo').textContent = (rel.tag_name || '') + (a ? ' · ' + mb(a.size) + ' · ' + fmt(a.download_count) + ' indirme (bu sürüm)' : '');
+    }).catch(function(){ document.getElementById('apkTvInfo').textContent = 'bilgi alınamadı'; });
+    fetch(GH + 'globale.tv/releases?per_page=1', { cache: 'no-store' }).then(function(r){ return r.ok ? r.json() : []; }).then(function(l){
+      document.getElementById('apkTvTest').textContent = (l && l[0]) ? ('son test: ' + l[0].tag_name) : 'gizli repo, GitHub girişi gerekir';
+    }).catch(function(){});
+  }
+  function loadSites(){
+    [].forEach.call(document.querySelectorAll('.row .dot[id^="ws"]'), function(d){
+      var btn = d.closest('.row').querySelector('[data-open]');
+      var t = document.getElementById(d.id + 'T');
+      var label = t.textContent;
+      pingUrl(btn.dataset.open, 8000).then(function(ok){
+        d.className = 'dot ' + (ok ? 'on' : 'off');
+        t.textContent = (ok ? 'Açık · ' : 'Ulaşılamıyor · ') + label;
+      });
+    });
+  }
   loadStats();
   loadUsage();
-  fetch('../player/version.json?t=' + Date.now(), { cache: 'no-store' }).then(function(r){ return r.json(); }).then(function(v){
-    document.getElementById('pVerText').textContent = 'v' + v.versionName + ' (kod ' + v.versionCode + ')';
-  }).catch(function(){ document.getElementById('pVerText').textContent = 'alınamadı'; });
+  loadApks();
+  loadSites();
 })();
 </script>
 </body>
