@@ -1,9 +1,9 @@
 {
-  "versionCode": 108,
-  "versionName": "1.0.0",
+  "versionCode": 109,
+  "versionName": "1.0.1",
   "apkUrl": "https://arslanavdo355-sys.github.io/Globale.tv-updates/player/Globale.player.apk",
   "notes": {
-    "tr": "Hesapları yedekleme ve geri yükleme, Android 16 uyumu ve otomatik güncelleme uyarısı.",
-    "en": "Account backup and restore, Android 16 support and automatic update notice."
+    "tr": "Küçük iyileştirmeler ve kullanım istatistiği.",
+    "en": "Small improvements and usage statistics."
   }
 }

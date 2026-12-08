@@ -221,6 +221,46 @@
   </section>
 
   <section>
+    <div class="sec-label">📱 Globale.player APK Dağıtımı</div>
+    <div class="card-group">
+      <div class="row">
+        <div class="ico">⬇️</div>
+        <div class="info">
+          <div class="t">İndirme Linki</div>
+          <div class="s">arslanavdo355-sys.github.io/…/player/Globale.player.apk</div>
+        </div>
+        <div class="btns">
+          <button class="btn ghost" data-copy="https://arslanavdo355-sys.github.io/Globale.tv-updates/player/Globale.player.apk">Kopyala</button>
+          <button class="btn primary" data-share="https://arslanavdo355-sys.github.io/Globale.tv-updates/player/Globale.player.apk" data-share-title="Globale.player indir">Paylaş</button>
+        </div>
+      </div>
+      <div class="row">
+        <div class="ico">🏷️</div>
+        <div class="info">
+          <div class="t">Yayındaki Sürüm</div>
+          <div class="s" id="pVerText">yükleniyor…</div>
+        </div>
+      </div>
+      <div class="row">
+        <div class="ico">🧪</div>
+        <div class="info">
+          <div class="t">Test APK (sadece sen)</div>
+          <div class="s">gizli repo, GitHub girişi gerekir</div>
+        </div>
+        <div class="btns"><button class="btn ghost" data-open="https://github.com/arslanavdo355-sys/globale-player/raw/imza-kontrol/kontrol/Globale.player-test.apk">İndir</button></div>
+      </div>
+      <div class="row">
+        <div class="ico">🐙</div>
+        <div class="info">
+          <div class="t">Kaynak kod ve derlemeler</div>
+          <div class="s">özel repo · globale-player</div>
+        </div>
+        <div class="btns"><button class="btn ghost" data-open="https://github.com/arslanavdo355-sys/globale-player/actions">Aç</button></div>
+      </div>
+    </div>
+  </section>
+
+  <section>
     <div class="sec-label">📱 Globale.player (telefon ve tablet)</div>
     <div class="use-grid" style="margin-bottom:10px">
       <div class="stat"><div class="label">Kuran cihaz</div><div class="value" id="pDevices">—</div></div>
@@ -520,6 +560,9 @@
   document.getElementById('refreshBtn').addEventListener('click', function(){ loadStats(); loadUsage(); });
   loadStats();
   loadUsage();
+  fetch('../player/version.json?t=' + Date.now(), { cache: 'no-store' }).then(function(r){ return r.json(); }).then(function(v){
+    document.getElementById('pVerText').textContent = 'v' + v.versionName + ' (kod ' + v.versionCode + ')';
+  }).catch(function(){ document.getElementById('pVerText').textContent = 'alınamadı'; });
 })();
 </script>
 </body>

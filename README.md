@@ -37,7 +37,7 @@
 
 **Globale.player** is the phone and tablet companion to Globale.tv. Add your own M3U, Xtream or MAC (Stalker) source and watch live TV, movies and series on your Android phone or tablet. Side-by-side player on tablets, full-screen landscape on phones. Android 6.0 or newer.
 
-**[⬇️ Download Globale.player.apk](https://arslanavdo355-sys.github.io/Globale.tv-updates/player/Globale.player.apk)** (version 1.0.0)
+**[⬇️ Download Globale.player.apk](https://arslanavdo355-sys.github.io/Globale.tv-updates/player/Globale.player.apk)** (version 1.0.1)
 
 **Türkçe:** Globale.player, Globale.tv'nin telefon ve tablet kardeşidir. Kendi M3U, Xtream veya MAC kaynağını ekle, canlı TV, film ve dizileri telefonunda veya tabletinde izle.
 
