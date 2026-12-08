@@ -133,6 +133,37 @@
   </header>
 
   <section>
+    <div class="sec-label">📰 Haberler ve büyüme</div>
+    <div class="card-group">
+      <div class="row">
+        <div class="ico">🔎</div>
+        <div class="info">
+          <div class="t"><span class="dot" id="nwSeo"></span> Otomatik site kontrolü (Google / Bing)</div>
+          <div class="s" id="nwSeoT">yükleniyor…</div>
+        </div>
+        <div class="btns"><button class="btn ghost" data-open="https://github.com/arslanavdo355-sys/Globale.tv-updates/actions/workflows/seo.yml">Aç</button></div>
+      </div>
+      <div class="row">
+        <div class="ico">📺</div>
+        <div class="info">
+          <div class="t">Globale.tv tanıtım sayfası (9 dil)</div>
+          <div class="s">…/Globale.tv-updates/tv/tr/</div>
+        </div>
+        <div class="btns"><button class="btn ghost" data-copy="https://arslanavdo355-sys.github.io/Globale.tv-updates/tv/tr/">Kopyala</button><button class="btn ghost" data-open="https://arslanavdo355-sys.github.io/Globale.tv-updates/tv/tr/">Aç</button></div>
+      </div>
+      <div class="row">
+        <div class="ico">📱</div>
+        <div class="info">
+          <div class="t">Globale Player tanıtım sayfası (9 dil)</div>
+          <div class="s">…/Globale.tv-updates/player/tr/</div>
+        </div>
+        <div class="btns"><button class="btn ghost" data-copy="https://arslanavdo355-sys.github.io/Globale.tv-updates/player/tr/">Kopyala</button><button class="btn ghost" data-open="https://arslanavdo355-sys.github.io/Globale.tv-updates/player/tr/">Aç</button></div>
+      </div>
+      <div id="nwList"></div>
+    </div>
+  </section>
+
+  <section>
     <div class="sec-label">📊 Genel bakış · 📺 Globale.tv</div>
     <div class="ov">
       <div class="stat"><div class="label">Toplam kuran</div><div class="value" id="ovTvDev">—</div></div>
@@ -238,9 +269,9 @@
         <div class="ico">📱</div>
         <div class="info">
           <div class="t"><span class="dot" id="wsPlayer"></span> Globale.player sayfası</div>
-          <div class="s" id="wsPlayerT">…/Globale.tv-updates/#globale-player</div>
+          <div class="s" id="wsPlayerT">…/Globale.tv-updates/player/tr/</div>
         </div>
-        <div class="btns"><button class="btn ghost" data-copy="https://arslanavdo355-sys.github.io/Globale.tv-updates/#globale-player">Kopyala</button><button class="btn ghost" data-open="https://arslanavdo355-sys.github.io/Globale.tv-updates/#globale-player">Aç</button></div>
+        <div class="btns"><button class="btn ghost" data-copy="https://arslanavdo355-sys.github.io/Globale.tv-updates/player/tr/">Kopyala</button><button class="btn ghost" data-open="https://arslanavdo355-sys.github.io/Globale.tv-updates/player/tr/">Aç</button></div>
       </div>
       <div class="row">
         <div class="ico">🔒</div>
@@ -719,6 +750,31 @@
   loadUsage();
   loadApks();
   loadSites();
+})();
+</script>
+<script>
+(function(){
+  function esc(t){var d=document.createElement('div');d.textContent=t||'';return d.innerHTML;}
+  function day(iso){try{return new Date(iso).toLocaleString('tr-TR',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'});}catch(e){return iso;}}
+  function loadNews(){
+    fetch('haberler.json',{cache:'no-store'}).then(function(r){return r.json();}).then(function(j){
+      var h='';(j.items||[]).slice(0,8).forEach(function(it){
+        h+='<div class="row"><div class="ico">🗞️</div><div class="info"><div class="t">'+esc(it.title)+'</div><div class="s">'+esc(it.date)+' · '+esc(it.text)+'</div></div>'+
+          (it.link?'<div class="btns"><button class="btn ghost" data-open="'+esc(it.link)+'">Aç</button></div>':'')+'</div>';
+      });
+      document.getElementById('nwList').innerHTML=h;
+    }).catch(function(){});
+    fetch('https://api.github.com/repos/arslanavdo355-sys/Globale.tv-updates/actions/workflows/seo.yml/runs?per_page=1',{cache:'no-store'})
+      .then(function(r){return r.json();}).then(function(j){
+        var run=(j.workflow_runs||[])[0], dot=document.getElementById('nwSeo'), t=document.getElementById('nwSeoT');
+        if(!run){t.textContent='henüz çalışmadı';return;}
+        var ok=run.conclusion==='success';
+        dot.className='dot '+(run.status!=='completed'?'':(ok?'on':'off'));
+        t.textContent=(run.status!=='completed'?'çalışıyor… ':(ok?'Her şey yolunda · ':'Sorun var · '))+'son kontrol: '+day(run.updated_at);
+      }).catch(function(){document.getElementById('nwSeoT').textContent='şu an okunamadı';});
+  }
+  loadNews();
+  var b=document.getElementById('refreshBtn'); if(b) b.addEventListener('click', loadNews);
 })();
 </script>
 </body>
