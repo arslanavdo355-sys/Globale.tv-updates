@@ -44,6 +44,22 @@ function readBody(req) {
     req.on("error", reject);
   });
 }
+// Abuse protection: per-IP request limits, a cap on new devices per IP per day,
+// a cap on total devices, and a lockout after repeated wrong stats keys.
+const MAX_DEVICES = 200000;
+const hits = new Map();
+function ipOf(req) {
+  return String(req.headers["x-forwarded-for"] || req.socket.remoteAddress || "?").split(",")[0].trim();
+}
+function over(key, limit, windowMs) {
+  const now = Date.now();
+  const h = hits.get(key);
+  if (!h || now - h.t > windowMs) { hits.set(key, { t: now, n: 1 }); return false; }
+  h.n += 1;
+  return h.n > limit;
+}
+setInterval(() => { const now = Date.now(); for (const [k, h] of hits) if (now - h.t > DAY) hits.delete(k); }, 36e5).unref();
+
 const clean = (v, max) => String(v ?? "").replace(/[\u0000-\u001f]/g, " ").trim().slice(0, max);
 
 const server = http.createServer(async (req, res) => {
@@ -51,11 +67,17 @@ const server = http.createServer(async (req, res) => {
   if (req.method === "GET" && url.pathname === "/") return send(res, 200, "ok", { "content-type": "text/plain" });
 
   if (req.method === "POST" && url.pathname === "/api/ping") {
+    const ip = ipOf(req);
+    if (over("p:" + ip, 120, 6e4)) return send(res, 429, "Too Many Requests");
     let body;
     try { body = JSON.parse(await readBody(req)); } catch { return send(res, 400, "Bad Request"); }
     const id = clean(body.id, 64), ev = clean(body.ev, 10), v = clean(body.v, 20);
     if (!ID.test(id) || (ev !== "open" && ev !== "close")) return send(res, 400, "Bad Request");
     const now = new Date().toISOString();
+    await load();
+    if (!data.devices[id]) {
+      if (Object.keys(data.devices).length >= MAX_DEVICES || over("n:" + ip, 100, DAY)) return send(res, 200, { ok: true });
+    }
     mutate(() => {
       const dev = data.devices[id] ?? { first: now, last: now, opens: 0, version: v };
       dev.last = now;
@@ -71,7 +93,9 @@ const server = http.createServer(async (req, res) => {
   if (req.method === "GET" && url.pathname === "/api/stats") {
     const headers = { "access-control-allow-origin": ALLOW };
     const given = url.searchParams.get("key") ?? "";
-    if (!KEY || !same(given, KEY)) return send(res, 401, "Unauthorized", headers);
+    const ip = ipOf(req);
+    if ((hits.get("f:" + ip)?.n ?? 0) >= 10 && Date.now() - hits.get("f:" + ip).t < 6e5) return send(res, 429, "Too Many Requests", headers);
+    if (!KEY || !same(given, KEY)) { over("f:" + ip, 10, 6e5); return send(res, 401, "Unauthorized", headers); }
     await load();
     const now = Date.now();
     const devices = Object.entries(data.devices).map(([id, d]) => ({ id, ...d })).sort((a, b) => (a.last < b.last ? 1 : -1));
