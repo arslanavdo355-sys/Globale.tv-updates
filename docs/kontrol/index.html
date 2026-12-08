@@ -145,11 +145,11 @@
         <div class="ico">👥</div>
         <div class="info">
           <div class="t">Müşteri Paneli</div>
-          <div class="s">is.gd/gtvpanel · MAC + PIN ile giriş</div>
+          <div class="s">gtvpanel.vercel.app · MAC + PIN ile giriş</div>
         </div>
         <div class="btns">
-          <button class="btn ghost" data-copy="https://is.gd/gtvpanel">Kopyala</button>
-          <button class="btn primary" data-open="https://is.gd/gtvpanel">Aç</button>
+          <button class="btn ghost" data-copy="https://gtvpanel.vercel.app/">Kopyala</button>
+          <button class="btn primary" data-open="https://gtvpanel.vercel.app/">Aç</button>
         </div>
       </div>
       <div class="row">
@@ -367,7 +367,7 @@
 
   function loadStats(){
     document.getElementById('status').textContent = 'Yükleniyor…';
-    pingUrl('https://globale-hesabim-tv.netlify.app/', 4000).then(function(ok){ setDot('dotPanel','txtPanel', ok); });
+    pingUrl('https://gtvpanel.vercel.app/', 4000).then(function(ok){ setDot('dotPanel','txtPanel', ok); });
     pingUrl('https://arslanavdo355-sys.github.io/Globale.tv-updates/apk/Globale.tv.apk', 4000).then(function(ok){ setDot('dotDl','txtDl', ok); });
 
     Promise.all([
@@ -416,7 +416,7 @@
     });
   }
 
-  var USE_URL = 'https://globale-stats.netlify.app/api/stats';
+  var USE_URL = 'https://globale-stats.onrender.com/api/stats';
   var KEY_NAME = 'gtv_stats_key';
   function esc(v){ return String(v == null ? '' : v).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
   function getKey(){ try { return localStorage.getItem(KEY_NAME) || ''; } catch(e){ return ''; } }
