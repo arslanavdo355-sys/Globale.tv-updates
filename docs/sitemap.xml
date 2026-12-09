@@ -306,4 +306,154 @@
     <changefreq>yearly</changefreq>
     <priority>0.3</priority>
   </url>
+  <url>
+    <loc>https://arslanavdo355-sys.github.io/Globale.tv-updates/app/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://arslanavdo355-sys.github.io/Globale.tv-updates/app/guide/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://arslanavdo355-sys.github.io/Globale.tv-updates/app/guide/"/>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://arslanavdo355-sys.github.io/Globale.tv-updates/app/guide/tr/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://arslanavdo355-sys.github.io/Globale.tv-updates/app/guide/de/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://arslanavdo355-sys.github.io/Globale.tv-updates/app/guide/fr/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://arslanavdo355-sys.github.io/Globale.tv-updates/app/guide/es/"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://arslanavdo355-sys.github.io/Globale.tv-updates/app/guide/it/"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://arslanavdo355-sys.github.io/Globale.tv-updates/app/guide/nl/"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://arslanavdo355-sys.github.io/Globale.tv-updates/app/guide/ru/"/>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://arslanavdo355-sys.github.io/Globale.tv-updates/app/guide/ar/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://arslanavdo355-sys.github.io/Globale.tv-updates/app/guide/"/>
+  </url>
+  <url>
+    <loc>https://arslanavdo355-sys.github.io/Globale.tv-updates/app/guide/tr/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://arslanavdo355-sys.github.io/Globale.tv-updates/app/guide/"/>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://arslanavdo355-sys.github.io/Globale.tv-updates/app/guide/tr/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://arslanavdo355-sys.github.io/Globale.tv-updates/app/guide/de/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://arslanavdo355-sys.github.io/Globale.tv-updates/app/guide/fr/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://arslanavdo355-sys.github.io/Globale.tv-updates/app/guide/es/"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://arslanavdo355-sys.github.io/Globale.tv-updates/app/guide/it/"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://arslanavdo355-sys.github.io/Globale.tv-updates/app/guide/nl/"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://arslanavdo355-sys.github.io/Globale.tv-updates/app/guide/ru/"/>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://arslanavdo355-sys.github.io/Globale.tv-updates/app/guide/ar/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://arslanavdo355-sys.github.io/Globale.tv-updates/app/guide/"/>
+  </url>
+  <url>
+    <loc>https://arslanavdo355-sys.github.io/Globale.tv-updates/app/guide/de/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://arslanavdo355-sys.github.io/Globale.tv-updates/app/guide/"/>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://arslanavdo355-sys.github.io/Globale.tv-updates/app/guide/tr/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://arslanavdo355-sys.github.io/Globale.tv-updates/app/guide/de/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://arslanavdo355-sys.github.io/Globale.tv-updates/app/guide/fr/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://arslanavdo355-sys.github.io/Globale.tv-updates/app/guide/es/"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://arslanavdo355-sys.github.io/Globale.tv-updates/app/guide/it/"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://arslanavdo355-sys.github.io/Globale.tv-updates/app/guide/nl/"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://arslanavdo355-sys.github.io/Globale.tv-updates/app/guide/ru/"/>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://arslanavdo355-sys.github.io/Globale.tv-updates/app/guide/ar/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://arslanavdo355-sys.github.io/Globale.tv-updates/app/guide/"/>
+  </url>
+  <url>
+    <loc>https://arslanavdo355-sys.github.io/Globale.tv-updates/app/guide/fr/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://arslanavdo355-sys.github.io/Globale.tv-updates/app/guide/"/>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://arslanavdo355-sys.github.io/Globale.tv-updates/app/guide/tr/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://arslanavdo355-sys.github.io/Globale.tv-updates/app/guide/de/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://arslanavdo355-sys.github.io/Globale.tv-updates/app/guide/fr/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://arslanavdo355-sys.github.io/Globale.tv-updates/app/guide/es/"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://arslanavdo355-sys.github.io/Globale.tv-updates/app/guide/it/"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://arslanavdo355-sys.github.io/Globale.tv-updates/app/guide/nl/"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://arslanavdo355-sys.github.io/Globale.tv-updates/app/guide/ru/"/>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://arslanavdo355-sys.github.io/Globale.tv-updates/app/guide/ar/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://arslanavdo355-sys.github.io/Globale.tv-updates/app/guide/"/>
+  </url>
+  <url>
+    <loc>https://arslanavdo355-sys.github.io/Globale.tv-updates/app/guide/es/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://arslanavdo355-sys.github.io/Globale.tv-updates/app/guide/"/>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://arslanavdo355-sys.github.io/Globale.tv-updates/app/guide/tr/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://arslanavdo355-sys.github.io/Globale.tv-updates/app/guide/de/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://arslanavdo355-sys.github.io/Globale.tv-updates/app/guide/fr/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://arslanavdo355-sys.github.io/Globale.tv-updates/app/guide/es/"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://arslanavdo355-sys.github.io/Globale.tv-updates/app/guide/it/"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://arslanavdo355-sys.github.io/Globale.tv-updates/app/guide/nl/"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://arslanavdo355-sys.github.io/Globale.tv-updates/app/guide/ru/"/>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://arslanavdo355-sys.github.io/Globale.tv-updates/app/guide/ar/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://arslanavdo355-sys.github.io/Globale.tv-updates/app/guide/"/>
+  </url>
+  <url>
+    <loc>https://arslanavdo355-sys.github.io/Globale.tv-updates/app/guide/it/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://arslanavdo355-sys.github.io/Globale.tv-updates/app/guide/"/>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://arslanavdo355-sys.github.io/Globale.tv-updates/app/guide/tr/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://arslanavdo355-sys.github.io/Globale.tv-updates/app/guide/de/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://arslanavdo355-sys.github.io/Globale.tv-updates/app/guide/fr/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://arslanavdo355-sys.github.io/Globale.tv-updates/app/guide/es/"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://arslanavdo355-sys.github.io/Globale.tv-updates/app/guide/it/"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://arslanavdo355-sys.github.io/Globale.tv-updates/app/guide/nl/"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://arslanavdo355-sys.github.io/Globale.tv-updates/app/guide/ru/"/>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://arslanavdo355-sys.github.io/Globale.tv-updates/app/guide/ar/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://arslanavdo355-sys.github.io/Globale.tv-updates/app/guide/"/>
+  </url>
+  <url>
+    <loc>https://arslanavdo355-sys.github.io/Globale.tv-updates/app/guide/nl/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://arslanavdo355-sys.github.io/Globale.tv-updates/app/guide/"/>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://arslanavdo355-sys.github.io/Globale.tv-updates/app/guide/tr/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://arslanavdo355-sys.github.io/Globale.tv-updates/app/guide/de/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://arslanavdo355-sys.github.io/Globale.tv-updates/app/guide/fr/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://arslanavdo355-sys.github.io/Globale.tv-updates/app/guide/es/"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://arslanavdo355-sys.github.io/Globale.tv-updates/app/guide/it/"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://arslanavdo355-sys.github.io/Globale.tv-updates/app/guide/nl/"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://arslanavdo355-sys.github.io/Globale.tv-updates/app/guide/ru/"/>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://arslanavdo355-sys.github.io/Globale.tv-updates/app/guide/ar/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://arslanavdo355-sys.github.io/Globale.tv-updates/app/guide/"/>
+  </url>
+  <url>
+    <loc>https://arslanavdo355-sys.github.io/Globale.tv-updates/app/guide/ru/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://arslanavdo355-sys.github.io/Globale.tv-updates/app/guide/"/>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://arslanavdo355-sys.github.io/Globale.tv-updates/app/guide/tr/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://arslanavdo355-sys.github.io/Globale.tv-updates/app/guide/de/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://arslanavdo355-sys.github.io/Globale.tv-updates/app/guide/fr/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://arslanavdo355-sys.github.io/Globale.tv-updates/app/guide/es/"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://arslanavdo355-sys.github.io/Globale.tv-updates/app/guide/it/"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://arslanavdo355-sys.github.io/Globale.tv-updates/app/guide/nl/"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://arslanavdo355-sys.github.io/Globale.tv-updates/app/guide/ru/"/>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://arslanavdo355-sys.github.io/Globale.tv-updates/app/guide/ar/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://arslanavdo355-sys.github.io/Globale.tv-updates/app/guide/"/>
+  </url>
+  <url>
+    <loc>https://arslanavdo355-sys.github.io/Globale.tv-updates/app/guide/ar/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://arslanavdo355-sys.github.io/Globale.tv-updates/app/guide/"/>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://arslanavdo355-sys.github.io/Globale.tv-updates/app/guide/tr/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://arslanavdo355-sys.github.io/Globale.tv-updates/app/guide/de/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://arslanavdo355-sys.github.io/Globale.tv-updates/app/guide/fr/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://arslanavdo355-sys.github.io/Globale.tv-updates/app/guide/es/"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://arslanavdo355-sys.github.io/Globale.tv-updates/app/guide/it/"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://arslanavdo355-sys.github.io/Globale.tv-updates/app/guide/nl/"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://arslanavdo355-sys.github.io/Globale.tv-updates/app/guide/ru/"/>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://arslanavdo355-sys.github.io/Globale.tv-updates/app/guide/ar/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://arslanavdo355-sys.github.io/Globale.tv-updates/app/guide/"/>
+  </url>
 </urlset>

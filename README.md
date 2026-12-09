@@ -47,6 +47,16 @@
 
 More: [Globale Player page](https://arslanavdo355-sys.github.io/Globale.tv-updates/player/) · [Türkçe](https://arslanavdo355-sys.github.io/Globale.tv-updates/player/tr/) · [Deutsch](https://arslanavdo355-sys.github.io/Globale.tv-updates/player/de/) · [Français](https://arslanavdo355-sys.github.io/Globale.tv-updates/player/fr/) · [Español](https://arslanavdo355-sys.github.io/Globale.tv-updates/player/es/) · [Italiano](https://arslanavdo355-sys.github.io/Globale.tv-updates/player/it/) · [Nederlands](https://arslanavdo355-sys.github.io/Globale.tv-updates/player/nl/) · [Русский](https://arslanavdo355-sys.github.io/Globale.tv-updates/player/ru/) · [العربية](https://arslanavdo355-sys.github.io/Globale.tv-updates/player/ar/)
 
+## 🌍 Globale Player Web: iPhone, iPad and every browser
+
+**New:** Globale Player now also runs in the browser, with the same look and features as the Android app. Works in Safari and Chrome on iPhone and iPad, and in Chrome, Edge, Yandex and Samsung Internet on Android, PC, Mac and TV. Add it to your home screen and it opens like an app. Stalker (MAC), Xtream and M3U, live TV, movies, series, AirPlay and Chromecast. Free, no ads.
+
+**[▶ Open Globale Player Web](https://arslanavdo355-sys.github.io/Globale.tv-updates/app/)** · **[Step-by-step guide with pictures](https://arslanavdo355-sys.github.io/Globale.tv-updates/app/guide/)** (EN · [TR](https://arslanavdo355-sys.github.io/Globale.tv-updates/app/guide/tr/) · [DE](https://arslanavdo355-sys.github.io/Globale.tv-updates/app/guide/de/) · [FR](https://arslanavdo355-sys.github.io/Globale.tv-updates/app/guide/fr/) · [ES](https://arslanavdo355-sys.github.io/Globale.tv-updates/app/guide/es/) · [IT](https://arslanavdo355-sys.github.io/Globale.tv-updates/app/guide/it/) · [NL](https://arslanavdo355-sys.github.io/Globale.tv-updates/app/guide/nl/) · [RU](https://arslanavdo355-sys.github.io/Globale.tv-updates/app/guide/ru/) · [AR](https://arslanavdo355-sys.github.io/Globale.tv-updates/app/guide/ar/))
+
+<p align="center"><img src="docs/app/guide/img/en-06-home.webp" width="200" alt="Globale Player Web account menu"> <img src="docs/app/guide/img/en-09-player.webp" width="200" alt="Globale Player Web player"> <img src="docs/app/guide/img/en-11-movies.webp" width="200" alt="Globale Player Web movies"></p>
+
+**Türkçe:** Globale Player artık tarayıcıda da çalışıyor: iPhone, Safari, Chrome, Yandex, PC ve TV. Ana ekrana ekle, uygulama gibi kullan. [Resimli kullanım rehberi](https://arslanavdo355-sys.github.io/Globale.tv-updates/app/guide/tr/)
+
 ## 📺 Globale.tv screenshots
 
 | | |
