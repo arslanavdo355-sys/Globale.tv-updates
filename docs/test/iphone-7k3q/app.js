@@ -99,11 +99,11 @@ async function stkLogin(a){const b=stkBase(a.portal);let last;fetch(SP+'/ping').
       if(p&&p.blocked==='1')throw new NetErr('errlogin');a.pexp=p&&p.expire_billing_date;saveEp(a);return a}}catch(e){last=e}}
   throw (last&&last.code==='errportal'?last:new NetErr('errlogin'))}
 const STY={live:'itv',movie:'vod',series:'series'};
-const STB=['MAG200','MAG250','MAG254','MAG256','MAG322','MAG324','MAG349','MAG351','MAG352','MAG420','MAG424','MAG425','MAG520','MAG522','MAG524','AuraHD','WR320'];const VER='0.7';
+const STB=['MAG200','MAG250','MAG254','MAG256','MAG322','MAG324','MAG349','MAG351','MAG352','MAG420','MAG424','MAG425','MAG520','MAG522','MAG524','AuraHD','WR320'];const VER='0.7.1';
 function setExp(a,v){const x=accounts.find(y=>y.id===a.id);if(!x)return;x.exp=v;a.exp=v;LS.set('accounts',accounts.map(y=>({...y,token:''})))}
 function subText(a){const e=a&&a.exp;if(e==null||e==='')return '';if(e==='unl')return t('subs')+': '+t('unlimited');
   const d=new Date(typeof e==='number'?e:String(e).replace(' ','T'));if(isNaN(d))return t('subs')+': '+esc(String(e));
-  const left=Math.ceil((d-Date.now())/864e5);return t('subs')+': '+d.toLocaleDateString()+' '+t('until')+(left>=0?' · '+left+' '+t('daysleft'):' · '+t('expired'))}
+  const left=Math.ceil((d-Date.now())/864e5);return t('subs')+': '+(lang==='tr'?d.toLocaleDateString()+' '+t('until'):t('until')+' '+d.toLocaleDateString())+(left>=0?' · '+left+' '+t('daysleft'):' · '+t('expired'))}
 async function refreshSub(a){try{
   if(a.type==='xtream'){const j=await getJSON(xApi(a,''));const ui=j&&j.user_info;if(ui)setExp(a,ui.exp_date&&+ui.exp_date?+ui.exp_date*1000:'unl')}
   else if(a.type==='stalker'){if(!a.token)await stkLogin(a);const m=await stkCall(a,'type=account_info&action=get_main_info').catch(()=>null);
@@ -226,8 +226,11 @@ function render(){
 }
 
 /* ---------- views ---------- */
-function installBanner(){const standalone=navigator.standalone||matchMedia('(display-mode: standalone)').matches;
-  const ios=/iphone|ipad|ipod/i.test(navigator.userAgent);if(standalone||!ios||LS.get('hideInstall',false))return '';
+let instEv=null;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEv=e;if(route.tab==='accounts'&&!route.view)render()});
+window.addEventListener('appinstalled',()=>{instEv=null});
+function installBanner(){const standalone=navigator.standalone||matchMedia('(display-mode: standalone)').matches;if(standalone)return '';
+  if(instEv)return `<div class="install" id="instapp">${ic('download')}<div><b>${t('installapp')}</b>${t('installapptxt')}</div></div>`;
+  const ios=/iphone|ipad|ipod/i.test(navigator.userAgent)||(/Macintosh/.test(navigator.userAgent)&&'ontouchend' in document);if(!ios||LS.get('hideInstall',false))return '';
   return `<div class="install" id="inst">${ic('share')}<div><b>${t('install')}</b>${t('installtxt')}</div></div>`}
 const kindIcon=k=>k==='live'?'live':k==='series'?'series':'movie';
 /* account menu: same tiles, colors and order as the Android AccountMenu */
@@ -544,6 +547,7 @@ function viewAccounts(){
      <div class="t"><b>${esc(a.name)}</b><span class="s">${typeNm(a)}${subText(a)?' · '+esc(subText(a).replace(t('subs')+': ','')):''}</span></div><button class="iconbtn dots" data-menu="${a.id}" aria-label="${A('cd_more')}">${ic('more')}</button></div>`).join('')}</div>
    <button class="btn" id="mga">${ic('settings')}${A('manage_accounts')}</button>`,{home:true});
   const ib=$('#inst');if(ib)ib.onclick=()=>{LS.set('hideInstall',true);ib.remove()};
+  const ia=$('#instapp');if(ia)ia.onclick=async()=>{if(!instEv)return;instEv.prompt();try{await instEv.userChoice}catch(e){}instEv=null;render()};
   $('#mga').onclick=()=>go({tab:'accounts',view:'manageacc'});
   const open=id=>{activeId=id;LS.set('active',id);go({tab:'home'})};
   document.querySelectorAll('[data-op]').forEach(r=>{r.onclick=e=>{if(e.target.closest('[data-menu]'))return;open(r.dataset.op)};
@@ -624,7 +628,7 @@ function viewSettings(){
    `<div class="shead">${esc(A('device_info'))}</div><div class="card"><div class="copyrow"><div style="flex:1"><div class="dimtxt" style="margin:0">${A('mac_address')}</div><div class="v">${devMac()}</div></div><button id="cpm" aria-label="${A('copy')}">${ic('copy')}</button></div><p class="note" style="margin:8px 0 0">${A('mac_note')}</p></div>
    <div class="shead">${esc(A('set_privacy'))}</div><div class="card"><h3>${ic('lock')}${A('pin_title')}</h3><p class="note" style="margin:0">${A('pin_note')}</p><button class="btn ghost" id="pin">${A(pin?'pin_change':'pin_create')}</button>${pin?`<button class="btn text" id="pinrm">${A('pin_remove')}</button>`:''}</div>
    <div class="shead">${esc(A('set_storage'))}</div><div class="card"><button class="btn ghost" id="cc" style="margin-top:0">${A('clear_cache')}</button><p class="note">${A('storage_sub')}</p></div>
-   <div class="card" style="text-align:center"><img src="icons/icon-192.png" alt="" style="width:56px;height:56px;border-radius:16px"><div style="font-weight:800;font-size:17px;margin-top:6px">Globale Player Web</div><div class="dimtxt">${A('version').replace('%s',VER)}</div><p class="note">${t('disclaimer')}</p></div>`,{back:accounts.length>0});
+   <div class="card" style="text-align:center"><img src="icons/icon-192.png" alt="" style="width:56px;height:56px;border-radius:16px"><div style="font-weight:800;font-size:17px;margin-top:6px">Globale Player Web</div><div class="dimtxt">${A('version').replace('%s',VER)}</div><a class="btn ghost" style="margin-top:10px;display:inline-flex" target="_blank" rel="noopener" href="https://arslanavdo355-sys.github.io/Globale.tv-updates/app/guide/${lang==='en'?'':lang+'/'}">📖 ${({en:'How-to guide',tr:'Kullanım rehberi',de:'Anleitung',fr:"Guide d'utilisation",es:'Guía de uso',it:'Guida',nl:'Handleiding',ru:'Инструкция',ar:'دليل الاستخدام'})[lang]||'Guide'}</a><p class="note">${t('disclaimer')}</p></div>`,{back:accounts.length>0});
   const on=(sel,fn)=>document.querySelectorAll(sel).forEach(b=>{b.onclick=()=>fn(b);b.onkeydown=e=>{if(e.key==='Enter')fn(b)}});
   on('[data-mode]',b=>{LS.set('mode',b.dataset.mode);render()});
   on('[data-style]',b=>{LS.set('style',b.dataset.style);render()});
@@ -646,5 +650,9 @@ function viewSettings(){
 
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{});
 render();
+/* anonymous counter for the control center: one random id per browser, no personal data */
+if(/github\.io$/.test(location.hostname))try{let id=LS.get('sid','');if(!id){id='web-'+Date.now().toString(36)+Math.random().toString(36).slice(2,10);LS.set('sid',id)}
+  const pwa=navigator.standalone||matchMedia('(display-mode: standalone)').matches;const body=JSON.stringify({id,ev:'open',v:'web-'+VER+(pwa?'-pwa':'')});
+  const u='https://globale-stats.onrender.com/api/ping';if(!(navigator.sendBeacon&&navigator.sendBeacon(u,body)))fetch(u,{method:'POST',body,mode:'no-cors',keepalive:true}).catch(()=>{})}catch(e){}
 if(accounts.some(a=>a.type==='stalker'))fetch(SP+'/ping').catch(()=>{}); // wake the relay early
 })();

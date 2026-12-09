@@ -164,7 +164,7 @@
   </section>
 
   <section>
-    <div class="sec-label">🌐 Toplam · iki uygulama, tüm mağazalar ve site</div>
+    <div class="sec-label">🌐 Toplam · Globale.tv, Globale.player ve web uygulaması</div>
     <div class="ov">
       <div class="stat"><div class="label">Toplam kuran</div><div class="value" id="sumDev">—</div></div>
       <div class="stat"><div class="label">Bugün yeni</div><div class="value" id="sumNew1">—</div></div>
@@ -179,8 +179,8 @@
   (function(){
     var keys=['Dev','New1','New7','A24','A7','Opens'];
     function n(id){var e=document.getElementById(id);if(!e)return null;var v=parseInt((e.textContent||'').replace(/[^0-9]/g,''),10);return isNaN(v)?null:v;}
-    function upd(){keys.forEach(function(k){var a=n('ovTv'+k),b=n('ovPl'+k),o=document.getElementById('sum'+k);if(!o)return;if(a===null&&b===null){o.textContent='—';return;}o.textContent=((a||0)+(b||0)).toLocaleString('tr-TR');});}
-    function start(){var mo=new MutationObserver(upd);keys.forEach(function(k){['ovTv','ovPl'].forEach(function(p){var e=document.getElementById(p+k);if(e)mo.observe(e,{childList:true,characterData:true,subtree:true});});});upd();}
+    function upd(){keys.forEach(function(k){var a=n('ovTv'+k),b=n('ovPl'+k),w=n('ovWb'+k),o=document.getElementById('sum'+k);if(!o)return;if(a===null&&b===null&&w===null){o.textContent='—';return;}o.textContent=((a||0)+(b||0)+(w||0)).toLocaleString('tr-TR');});}
+    function start(){var mo=new MutationObserver(upd);keys.forEach(function(k){['ovTv','ovPl','ovWb'].forEach(function(p){var e=document.getElementById(p+k);if(e)mo.observe(e,{childList:true,characterData:true,subtree:true});});});upd();}
     if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
   })();
   </script>
@@ -212,6 +212,25 @@
       <div class="stat"><div class="label">Yayındaki sürüm</div><div class="value small" id="ovPlVer">—</div></div>
     </div>
     <div class="muted" id="ovHint" style="padding:8px 4px 0;font-size:12px">Sayılar anonimdir: sadece kaç cihazın kurduğu ve açtığı görünür, kimin ne izlediği görünmez. "Bıraktı" = 30 günden uzun süredir açmayan cihaz (büyük ihtimalle sildi).</div>
+  </section>
+
+  <section>
+    <div class="sec-label">📊 Genel bakış · 🌍 Globale Player Web (iPhone, Safari, Chrome, Yandex, bilgisayar)</div>
+    <div class="ov">
+      <div class="stat"><div class="label">Toplam kullanan</div><div class="value" id="ovWbDev">—</div></div>
+      <div class="stat"><div class="label">Bugün yeni</div><div class="value" id="ovWbNew1">—</div></div>
+      <div class="stat"><div class="label">7 günde yeni</div><div class="value" id="ovWbNew7">—</div></div>
+      <div class="stat"><div class="label">Son 24 saat aktif</div><div class="value" id="ovWbA24">—</div></div>
+      <div class="stat"><div class="label">Son 7 gün aktif</div><div class="value" id="ovWbA7">—</div></div>
+      <div class="stat"><div class="label">Bıraktı (30+ gün)</div><div class="value" id="ovWbGone">—</div></div>
+      <div class="stat"><div class="label">Toplam açılış</div><div class="value" id="ovWbOpens">—</div></div>
+      <div class="stat"><div class="label">Ana ekrana ekleyen</div><div class="value" id="ovWbInst">—</div></div>
+    </div>
+    <div class="row" style="margin-top:10px"><div><div style="font-weight:700">Web uygulaması</div><div class="muted" style="padding:0;font-size:12px">arslanavdo355-sys.github.io/Globale.tv-updates/app/</div></div>
+      <div class="btns"><button class="btn ghost" data-copy="https://arslanavdo355-sys.github.io/Globale.tv-updates/app/">Kopyala</button><button class="btn ghost" data-open="https://arslanavdo355-sys.github.io/Globale.tv-updates/app/">Aç</button></div></div>
+    <div class="row"><div><div style="font-weight:700">Resimli rehber (9 dil)</div><div class="muted" style="padding:0;font-size:12px">arslanavdo355-sys.github.io/Globale.tv-updates/app/guide/</div></div>
+      <div class="btns"><button class="btn ghost" data-copy="https://arslanavdo355-sys.github.io/Globale.tv-updates/app/guide/">Kopyala</button><button class="btn ghost" data-open="https://arslanavdo355-sys.github.io/Globale.tv-updates/app/guide/">Aç</button></div></div>
+    <div class="muted" style="padding:8px 4px 0;font-size:12px">Web uygulaması bir tarayıcıda ilk açıldığında 1 kişi sayılır. "Ana ekrana ekleyen" = uygulama gibi kurup oradan açan.</div>
   </section>
 
   <section>
@@ -730,14 +749,15 @@
     showKeyBox(false);
     var all = d.devices || [];
     var isP = function(x){ return String(x.version || '').indexOf('player-') === 0; };
+    var isW = function(x){ return String(x.version || '').indexOf('web-') === 0; };
     var DAYMS = 864e5, nowMs = Date.now();
     function sums(list){ return {
       devices: list.length,
       active24: list.filter(function(x){ return nowMs - Date.parse(x.last) < DAYMS; }).length,
       active7: list.filter(function(x){ return nowMs - Date.parse(x.last) < 7 * DAYMS; }).length,
       opens: list.reduce(function(s, x){ return s + (x.opens || 0); }, 0) }; }
-    renderOverview(all, isP);
-    var t = sums(all.filter(function(x){ return !isP(x); }));
+    renderOverview(all, isP, isW);
+    var t = sums(all.filter(function(x){ return !isP(x) && !isW(x); }));
     document.getElementById('uDevices').textContent = fmt(t.devices || 0);
     document.getElementById('uActive24').textContent = fmt(t.active24 || 0);
     document.getElementById('uActive7').textContent = fmt(t.active7 || 0);
@@ -785,7 +805,7 @@
   });
   document.getElementById('refreshBtn').addEventListener('click', function(){ loadStats(); loadUsage(); loadApks(); loadSites(); });
 
-  function renderOverview(all, isP){
+  function renderOverview(all, isP, isW){
     var DAY = 864e5, now = Date.now();
     function fill(pref, list){
       function c(f){ return list.filter(f).length; }
@@ -798,8 +818,10 @@
       set('Gone', fmt(c(function(x){ return now - Date.parse(x.last) >= 30 * DAY; })));
       set('Opens', fmt(list.reduce(function(s, x){ return s + (x.opens || 0); }, 0)));
     }
-    fill('Tv', all.filter(function(x){ return !isP(x); }));
+    fill('Tv', all.filter(function(x){ return !isP(x) && !isW(x); }));
     fill('Pl', all.filter(isP));
+    var wl = all.filter(isW); fill('Wb', wl);
+    var ie = document.getElementById('ovWbInst'); if(ie) ie.textContent = fmt(wl.filter(function(x){ return /-pwa$/.test(String(x.version || '')); }).length);
   }
   function mb(n){ return (n / 1048576).toFixed(1).replace('.', ',') + ' MB'; }
   function loadApks(){

@@ -118,3 +118,9 @@ ar:{cast:'إرسال إلى التلفاز',extp:'فتح في مشغل آخر',c
  uisize:'حجم النص',small:'صغير',medium:'متوسط',large:'كبير',xl:'كبير جدًا',
  pinchange:'تغيير PIN',pinremove:'إزالة PIN',searchhint:'اكتب حرفين على الأقل.',sure:'هل أنت متأكد؟'}
 };
+/* subscription line in the playlist list */
+(function(){const X={de:['Abo','bis','Tage übrig','Unbegrenzt','Abgelaufen'],fr:['Abonnement',"jusqu'au",'jours restants','Illimité','Expiré'],es:['Suscripción','hasta','días restantes','Ilimitada','Caducada'],it:['Abbonamento','fino al','giorni rimasti','Illimitato','Scaduto'],nl:['Abonnement','tot','dagen over','Onbeperkt','Verlopen'],ru:['Подписка','до','дн. осталось','Без ограничений','Истекла'],ar:['الاشتراك','حتى','يوم متبقٍ','غير محدود','منتهي']};
+ const G=window.GP_LANGS2=window.GP_LANGS2||{};for(const k in X){const v=X[k];G[k]=Object.assign(G[k]||{},{subs:v[0],until:v[1],daysleft:v[2],unlimited:v[3],expired:v[4]})}})();
+/* install button (Android, computer) */
+(function(){const X={en:['Install the app','One tap: Globale opens full screen like a normal app.'],tr:['Uygulamayı yükle','Tek dokunuş: Globale normal bir uygulama gibi tam ekran açılır.'],de:['App installieren','Ein Tipp: Globale öffnet sich im Vollbild wie eine normale App.'],fr:["Installer l'app",'Un geste : Globale s’ouvre en plein écran comme une vraie app.'],es:['Instalar la app','Un toque: Globale se abre a pantalla completa como una app normal.'],it:["Installa l'app",'Un tocco: Globale si apre a schermo intero come una normale app.'],nl:['App installeren','Eén tik: Globale opent schermvullend als een gewone app.'],ru:['Установить приложение','Одно касание: Globale откроется на весь экран, как обычное приложение.'],ar:['تثبيت التطبيق','بلمسة واحدة: يفتح Globale بملء الشاشة مثل أي تطبيق.']};
+ const G=window.GP_LANGS2=window.GP_LANGS2||{};for(const k in X)G[k]=Object.assign(G[k]||{},{installapp:X[k][0],installapptxt:X[k][1]})})();
