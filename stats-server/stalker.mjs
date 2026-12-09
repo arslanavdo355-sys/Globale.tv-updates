@@ -23,6 +23,8 @@ function cors(req) {
   h.vary = "origin";
   return h;
 }
+// Media is signed, so any player (Chromecast, AirPlay TV, VLC) may fetch it.
+function corsAny() { return { "access-control-allow-origin": "*", "access-control-allow-headers": "range", "access-control-expose-headers": "content-length,content-range" }; }
 function bad(res, req, code, msg) {
   res.writeHead(code, { "content-type": "text/plain", "cache-control": "no-store", ...cors(req) });
   res.end(msg);
@@ -52,10 +54,11 @@ function checkSig(q) {
   const want = Buffer.from(sig(u + "|" + m + "|" + e)), got = Buffer.from(s);
   return want.length === got.length && timingSafeEqual(want, got);
 }
-function stbHeaders(mac, token, referer) {
+function stbHeaders(mac, token, referer, model) {
+  const m = /^[A-Za-z0-9]{3,12}$/.test(model || "") ? model : "MAG250";
   const h = {
-    "user-agent": UA,
-    "x-user-agent": "Model: MAG250; Link: WiFi",
+    "user-agent": UA.replace("MAG200", m === "MAG250" ? "MAG200" : m),
+    "x-user-agent": `Model: ${m}; Link: WiFi`,
     accept: "*/*",
     cookie: `mac=${encodeURIComponent(mac)}; stb_lang=en; timezone=Europe%2FBerlin`,
   };
@@ -77,7 +80,7 @@ async function call(req, res, q) {
   const referer = u.origin + u.pathname.replace(/[^/]*$/, "").replace(/(server\/|)$/, "") + "c/";
   let r;
   try {
-    r = await fetch(u, { headers: stbHeaders(mac, q.get("t") || "", referer), redirect: "follow", signal: AbortSignal.timeout(25000) });
+    r = await fetch(u, { headers: stbHeaders(mac, q.get("t") || "", referer, q.get("model") || ""), redirect: "follow", signal: AbortSignal.timeout(25000) });
   } catch { return bad(res, req, 502, "portal unreachable"); }
   const len = +(r.headers.get("content-length") || 0);
   if (len > MAX_API) return bad(res, req, 413, "too big");
@@ -148,11 +151,11 @@ async function media(req, res, q, ip) {
       if (!text.trimStart().startsWith("#EXTM3U")) { release(); return bad(res, req, 415, "not a playlist"); }
     }
     const out = rewritePlaylist(text, r.url, req, mac);
-    res.writeHead(200, { "content-type": "application/vnd.apple.mpegurl", "cache-control": "no-store", ...cors(req) });
+    res.writeHead(200, { "content-type": "application/vnd.apple.mpegurl", "cache-control": "no-store", ...corsAny() });
     res.end(out); release();
     return;
   }
-  const hdr = { "cache-control": "no-store", ...cors(req) };
+  const hdr = { "cache-control": "no-store", ...corsAny() };
   for (const k of ["content-type", "content-length", "content-range", "accept-ranges"]) { const v = r.headers.get(k); if (v) hdr[k] = v; }
   res.writeHead(r.status, hdr);
   if (!r.body) { res.end(); release(); return; }
