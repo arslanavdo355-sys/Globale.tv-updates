@@ -2,6 +2,8 @@ import http from "node:http";
 import { readFile, writeFile, rename } from "node:fs/promises";
 import { timingSafeEqual } from "node:crypto";
 import { handleStalker } from "./stalker.mjs";
+import { handleLicense } from "./license.mjs";
+import { handleRemote } from "./rc.mjs";
 
 const PORT = process.env.PORT || 10000;
 const KEY = process.env.STATS_KEY || "";
@@ -71,6 +73,28 @@ const server = http.createServer(async (req, res) => {
     if (url.pathname === "/sp/call" && over("s:" + ip, 300, 6e4)) return send(res, 429, "Too Many Requests");
     if (url.pathname === "/sp/m" && over("m:" + ip, 2000, 6e4)) return send(res, 429, "Too Many Requests");
     try { if (await handleStalker(req, res, url, ip)) return; } catch { if (!res.headersSent) return send(res, 500, "error"); return; }
+  }
+
+  // QR remote: phone page, phone keys, TV long-poll (see rc.mjs).
+  if (url.pathname.startsWith("/rc/")) {
+    const ip = ipOf(req);
+    if (req.method === "OPTIONS") return send(res, 204, "", { "access-control-allow-origin": "*", "access-control-allow-methods": "GET, POST", "access-control-allow-headers": "content-type" });
+    if (over("r:" + ip, 900, 6e4)) return send(res, 429, "Too Many Requests");
+    try { if (await handleRemote(req, res, url, send)) return; } catch { if (!res.headersSent) return send(res, 500, "error"); return; }
+  }
+
+  // TV Premium licence and the phone payment pages (see license.mjs).
+  if (req.method === "GET" && (url.pathname === "/api/license" || url.pathname === "/pay" || url.pathname.startsWith("/pay/"))) {
+    const ip = ipOf(req);
+    if (over("l:" + ip, 240, 6e4)) return send(res, 429, "Too Many Requests");
+    if (url.pathname === "/pay/go" && over("g:" + ip, 20, 36e5)) return send(res, 429, "Too Many Requests");
+    await load();
+    data.lic ??= {};
+    const store = {
+      get: (mac) => data.lic[mac],
+      set: (mac, fields) => { data.lic[mac] = { ...(data.lic[mac] || {}), ...fields }; mutate(() => {}); },
+    };
+    try { if (await handleLicense(req, res, url, send, store)) return; } catch (e) { console.error("license", e.message); if (!res.headersSent) return send(res, 500, "error"); return; }
   }
 
   if (req.method === "POST" && url.pathname === "/api/ping") {
