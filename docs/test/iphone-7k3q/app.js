@@ -293,7 +293,7 @@ function loadScript(src){return new Promise((ok,no)=>{const old=document.querySe
   const s=document.createElement('script');s.src=src;s.dataset.src=src;s.onload=()=>{s.dataset.ok=1;ok()};s.onerror=no;document.head.appendChild(s)})}
 function stopPlayer(){clearInterval(posT);if(hls){hls.destroy();hls=null}if(mts){try{mts.destroy()}catch(e){}mts=null}}
 /* watch history + resume positions (like the Android app) */
-const posKey=it=>favKey(it);
+const posKey=it=>((it&&it.acc)||(acc()&&acc().id)||'')+'|'+favKey(it); // per playlist, so equal ids in two playlists don't mix
 function savePos(it,v){if(!LS.get('history',true)||!v||!it||it.kind==='live'||!v.duration||!isFinite(v.duration))return;
   const P=LS.get('pos',{});P[posKey(it)]={t:Math.floor(v.currentTime),d:Math.floor(v.duration),at:Date.now()};
   const keys=Object.keys(P);if(keys.length>200){keys.sort((a,b)=>P[a].at-P[b].at).slice(0,keys.length-200).forEach(k=>delete P[k])}LS.set('pos',P)}
@@ -453,8 +453,8 @@ async function viewSeries(){
     document.querySelectorAll('[data-e]').forEach(r=>r.onclick=()=>{const list=(eps[cur]||[]).map(e=>e.stkItem?{item:{...e.stkItem,name:it.name+' · '+t('season')+' '+cur+' · '+e.episode_num}}:{item:{...it,id:it.id+'_e'+e.id,name:it.name+' · '+(e.title||'')},ep:e});playQueue(list,+r.dataset.e,false)});};
   draw();
 }
-function progBar(it){const P=LS.get('pos',{})[favKey(it)];if(!P||!P.d)return '';const f=Math.min(1,P.t/P.d);if(f<0.02)return '';return `<div class="prog"><i style="width:${Math.round(f*100)}%"></i></div>`}
-function contItems(){const P=LS.get('pos',{});const a=acc();return LS.get('recent',[]).filter(r=>r.acc===a.id&&r.kind!=='live').filter(r=>{const p=P[favKey(r)];return p&&p.d&&p.t/p.d>0.02&&p.t/p.d<0.95}).slice(0,15)}
+function progBar(it){const P=LS.get('pos',{})[posKey(it)];if(!P||!P.d)return '';const f=Math.min(1,P.t/P.d);if(f<0.02)return '';return `<div class="prog"><i style="width:${Math.round(f*100)}%"></i></div>`}
+function contItems(){const P=LS.get('pos',{});const a=acc();return LS.get('recent',[]).filter(r=>r.acc===a.id&&r.kind!=='live').filter(r=>{const p=P[posKey(r)];return p&&p.d&&p.t/p.d>0.02&&p.t/p.d<0.95}).slice(0,15)}
 function openRecent(r){if(r.ep||r.epnum||r.kind==='movie')go({tab:'home',view:'play',item:r,ep:r.ep});else openItem(r)}
 function viewRecent(){const a=acc();const R=LS.get('recent',[]).filter(r=>r.acc===a.id);
   shell(t('recent'),R.length?`<div class="list">${R.map((r,i)=>`<div class="row" data-r="${i}">${r.logo?`<img class="logo" loading="lazy" src="${esc(r.logo)}" onerror="this.style.visibility='hidden'">`:`<div class="letter">${esc((r.name||'?')[0])}</div>`}<div class="t">${esc(r.name)}${progBar(r)}<div class="dimtxt" style="font-size:12px">${new Date(r.at).toLocaleString()}</div></div><div class="n">▶</div></div>`).join('')}</div><button class="btn ghost" id="clr">${t('clear')}</button>`:`<p class="dimtxt">${t('recentempty')}</p>`,{back:true});
