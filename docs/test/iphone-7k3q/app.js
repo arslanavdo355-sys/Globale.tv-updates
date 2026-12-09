@@ -297,7 +297,7 @@ const posKey=it=>((it&&it.acc)||(acc()&&acc().id)||'')+'|'+favKey(it); // per pl
 function savePos(it,v){if(!LS.get('history',true)||!v||!it||it.kind==='live'||!v.duration||!isFinite(v.duration))return;
   const P=LS.get('pos',{});P[posKey(it)]={t:Math.floor(v.currentTime),d:Math.floor(v.duration),at:Date.now()};
   const keys=Object.keys(P);if(keys.length>200){keys.sort((a,b)=>P[a].at-P[b].at).slice(0,keys.length-200).forEach(k=>delete P[k])}LS.set('pos',P)}
-function addRecent(it){if(!LS.get('history',true)||it.local)return;const R=LS.get('recent',[]).filter(x=>favKey(x)!==favKey(it));R.unshift({...it,acc:acc().id,at:Date.now()});LS.set('recent',R.slice(0,60))}
+function addRecent(it){if(!LS.get('history',true)||it.local)return;const R=LS.get('recent',[]).filter(x=>!(favKey(x)===favKey(it)&&x.acc===acc().id));R.unshift({...it,acc:acc().id,at:Date.now()});LS.set('recent',R.slice(0,60))}
 function sheet(title,opts){const d=document.createElement('div');d.className='sheet-bg';
   d.innerHTML=`<div class="sheet"><h3>${esc(title)}</h3>${opts.map((o,i)=>`<button class="sheet-o ${o.on?'on':''}" data-o="${i}">${o.on?'✓ ':''}${esc(o.label)}</button>`).join('')}<button class="sheet-o cancel" data-o="x">✕</button></div>`;
   d.onclick=e=>{const b=e.target.closest('[data-o]');if(e.target===d||b){d.remove();if(b&&b.dataset.o!=='x')opts[+b.dataset.o].fn()}};document.body.appendChild(d)}
