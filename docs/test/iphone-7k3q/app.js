@@ -61,17 +61,18 @@ const favKey=it=>it.kind+':'+it.id;
 const DATA={}; // cache per account: {live:{cats,items}, movie:{...}, series:{...}}
 
 class NetErr extends Error{constructor(code){super(code);this.code=code}}
+const upg=u=>location.protocol==='https:'?String(u).replace(/^http:\/\//i,'https://'):u; // try https automatically
 function checkMixed(url){if(location.protocol==='https:'&&/^http:\/\//i.test(url))throw new NetErr('errmixed')}
-async function getJSON(url){checkMixed(url);let r;try{r=await fetch(url)}catch(e){throw new NetErr('errnet')}
+async function getJSON(url){const o=url;url=upg(url);let r;try{r=await fetch(url)}catch(e){throw new NetErr(o!==url?'errmixed':'errnet')}
   if(!r.ok)throw new NetErr(r.status===401||r.status===403?'errlogin':'errnet');try{return await r.json()}catch(e){throw new NetErr('errlogin')}}
-async function getText(url){checkMixed(url);let r;try{r=await fetch(url)}catch(e){throw new NetErr('errnet')}if(!r.ok)throw new NetErr('errnet');return r.text()}
+async function getText(url){const o=url;url=upg(url);let r;try{r=await fetch(url)}catch(e){throw new NetErr(o!==url?'errmixed':'errnet')}if(!r.ok)throw new NetErr('errnet');return r.text()}
 const normBase=s=>{s=s.trim().replace(/\/+$/,'');if(!/^https?:\/\//i.test(s))s='http://'+s;return s.replace(/\/(player_api\.php|get\.php).*$/i,'')};
 
 function xApi(a,action,extra){return `${a.base}/player_api.php?username=${encodeURIComponent(a.user)}&password=${encodeURIComponent(a.pass)}${action?'&action='+action:''}${extra||''}`}
 /* Stalker (MAC portal): best effort, many portals block browsers */
 function stkBase(u){u=normBase(u).replace(/\/c\/?$/,'').replace(/\/(portal\.php|server\/load\.php|stalker_portal.*)$/,'');return u}
-async function stkCall(a,q){const url=a.ep+'?'+q+'&JsHttpRequest=1-xml&mac='+encodeURIComponent(a.mac);checkMixed(url);let r;
-  try{r=await fetch(url,{headers:a.token?{Authorization:'Bearer '+a.token}:{}})}catch(e){throw new NetErr('errnet')}
+async function stkCall(a,q){const o=a.ep+'?'+q+'&JsHttpRequest=1-xml&mac='+encodeURIComponent(a.mac);const url=upg(o);let r;
+  try{r=await fetch(url,{headers:a.token?{Authorization:'Bearer '+a.token}:{}})}catch(e){throw new NetErr(o!==url?'errmixed':'errnet')}
   if(!r.ok)throw new NetErr('errnet');let j;try{j=await r.json()}catch(e){throw new NetErr('errnet')}return j&&j.js}
 async function stkLogin(a){const b=stkBase(a.portal);let last;
   for(const ep of [b+'/portal.php',b+'/stalker_portal/server/load.php',b+'/server/load.php']){
@@ -226,6 +227,7 @@ async function viewPlay(){
     ${it.year||it.rating?`<div class="dimtxt">${esc(it.year)} ${it.rating?'· ★ '+esc(it.rating):''}</div>`:''}<div id="epg" class="dimtxt"></div></div>`,{back:true});
   $('#fv').onclick=()=>{toggleFav(it);$('#fv').textContent=favs[favKey(it)]?'★':'☆'};
   const v=$('#v');if(hls){hls.destroy();hls=null}
+  url=upg(url);
   const fail=()=>{$('#pe').innerHTML=`<div class="err">${t(location.protocol==='https:'&&/^http:/i.test(url)?'errmixed':'errplay')}</div>`};
   if(location.protocol==='https:'&&/^http:/i.test(url)){fail();return}
   v.onerror=fail;
@@ -284,7 +286,7 @@ function viewSettings(){
    <div class="card"><h3>${t('theme')}</h3><div class="swatches">${Object.entries(THEMES).map(([k,[n,c]])=>`<div class="sw ${k===th?'on':''}" data-th="${k}"><div class="dot" style="background:${c}"></div>${n}</div>`).join('')}</div></div>
    <div class="card"><h3>${t('language')}</h3><div class="swatches">${LANGS.map(([k,f,n])=>`<div class="sw ${k===lang?'on':''}" data-lang="${k}"><div style="font-size:26px;line-height:1;margin-bottom:6px">${f}</div>${n}</div>`).join('')}</div></div>
    <div class="card"><h3>🔒 ${t('pin')}</h3><button class="btn ghost" id="pin">${t('setpin')}${LS.get('pin','')?' ✓':''}</button></div>
-   <div class="card"><h3>${t('about')}</h3><div class="dimtxt">Globale Player Web · ${t('testver')} 0.3</div><p class="note">${t('disclaimer')}</p></div>`,{back:accounts.length>0,noSettings:true});
+   <div class="card"><h3>${t('about')}</h3><div class="dimtxt">Globale Player Web · ${t('testver')} 0.4</div><p class="note">${t('disclaimer')}</p></div>`,{back:accounts.length>0,noSettings:true});
   document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{LS.set('mode',b.dataset.mode);render()});
   document.querySelectorAll('[data-style]').forEach(b=>b.onclick=()=>{LS.set('style',b.dataset.style);render()});
   document.querySelectorAll('[data-th]').forEach(b=>b.onclick=()=>{LS.set('theme',b.dataset.th);render()});
