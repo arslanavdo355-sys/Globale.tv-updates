@@ -8,7 +8,7 @@ const LS={get(k,d){try{const v=localStorage.getItem('gp.'+k);return v==null?d:JS
 /* ---------- i18n ---------- */
 const T={
 en:{live:'Live TV',movies:'Movies',series:'Series',favorites:'Favorites',search:'Search',settings:'Settings',home:'Home',
- add:'Add playlist',xtream:'Xtream Codes',m3u:'M3U link',server:'Server URL',user:'Username',pass:'Password',m3uurl:'Playlist URL',name:'Name (optional)',
+ add:'Add playlist',xtream:'Xtream Codes',m3u:'M3U link',stalker:'Stalker / MAC',portal:'Portal URL',mac:'MAC address',stalkernote:'Stalker portals often block web apps. If it does not open, use the Android app.',server:'Server URL',user:'Username',pass:'Password',m3uurl:'Playlist URL',name:'Name (optional)',
  save:'Save and open',categories:'categories',channels:'channels',items:'items',all:'All',searchcat:'Search category',searchall:'Search channels, movies, series',
  loading:'Loading…',empty:'Nothing here yet.',nofav:'Tap ☆ on a channel or movie to add it here.',back:'Back',
  theme:'Theme',mode:'Appearance',system:'System',light:'Light',dark:'Dark',style:'Interface style',classic:'Classic',modern:'Modern',d3:'Extra 3D',language:'Language',
@@ -23,7 +23,7 @@ en:{live:'Live TV',movies:'Movies',series:'Series',favorites:'Favorites',search:
  install:'Install on iPhone',installtxt:'In Safari tap Share ⬆︎ then "Add to Home Screen". It opens full screen like an app.',
  welcome:'Free player for your own playlist',now:'Now',next:'Next',about:'About',testver:'Test version'},
 tr:{live:'Canlı TV',movies:'Filmler',series:'Diziler',favorites:'Favoriler',search:'Ara',settings:'Ayarlar',home:'Ana sayfa',
- add:'Liste ekle',xtream:'Xtream Codes',m3u:'M3U linki',server:'Sunucu adresi',user:'Kullanıcı adı',pass:'Şifre',m3uurl:'Liste adresi',name:'Ad (isteğe bağlı)',
+ add:'Liste ekle',xtream:'Xtream Codes',m3u:'M3U linki',stalker:'Stalker / MAC',portal:'Portal adresi',mac:'MAC adresi',stalkernote:'Stalker portalları çoğu zaman web uygulamalarını engeller. Açılmazsa Android uygulamasını kullan.',server:'Sunucu adresi',user:'Kullanıcı adı',pass:'Şifre',m3uurl:'Liste adresi',name:'Ad (isteğe bağlı)',
  save:'Kaydet ve aç',categories:'kategori',channels:'kanal',items:'içerik',all:'Tümü',searchcat:'Kategori ara',searchall:'Kanal, film, dizi ara',
  loading:'Yükleniyor…',empty:'Burada henüz bir şey yok.',nofav:'Bir kanal veya filmde ☆ simgesine dokun, buraya eklenir.',back:'Geri',
  theme:'Tema',mode:'Görünüm',system:'Sistem',light:'Açık',dark:'Koyu',style:'Arayüz stili',classic:'Klasik',modern:'Modern',d3:'Ekstra 3D',language:'Dil',
@@ -52,7 +52,7 @@ function applyTheme(){
 matchMedia('(prefers-color-scheme: dark)').addEventListener&&matchMedia('(prefers-color-scheme: dark)').addEventListener('change',applyTheme);
 
 /* ---------- accounts & data ---------- */
-let accounts=LS.get('accounts',[]),activeId=LS.get('active',null);
+let accounts=LS.get('accounts',[]),activeId=LS.get('active',null);accounts.forEach(a=>{if(a.type==='stalker')a.token=''});
 const acc=()=>accounts.find(a=>a.id===activeId)||accounts[0];
 let favs=LS.get('favs',{}); // key -> item
 const favKey=it=>it.kind+':'+it.id;
@@ -66,6 +66,25 @@ async function getText(url){checkMixed(url);let r;try{r=await fetch(url)}catch(e
 const normBase=s=>{s=s.trim().replace(/\/+$/,'');if(!/^https?:\/\//i.test(s))s='http://'+s;return s.replace(/\/(player_api\.php|get\.php).*$/i,'')};
 
 function xApi(a,action,extra){return `${a.base}/player_api.php?username=${encodeURIComponent(a.user)}&password=${encodeURIComponent(a.pass)}${action?'&action='+action:''}${extra||''}`}
+/* Stalker (MAC portal): best effort, many portals block browsers */
+function stkBase(u){u=normBase(u).replace(/\/c\/?$/,'').replace(/\/(portal\.php|server\/load\.php|stalker_portal.*)$/,'');return u}
+async function stkCall(a,q){const url=a.ep+'?'+q+'&JsHttpRequest=1-xml&mac='+encodeURIComponent(a.mac);checkMixed(url);let r;
+  try{r=await fetch(url,{headers:a.token?{Authorization:'Bearer '+a.token}:{}})}catch(e){throw new NetErr('errnet')}
+  if(!r.ok)throw new NetErr('errnet');let j;try{j=await r.json()}catch(e){throw new NetErr('errnet')}return j&&j.js}
+async function stkLogin(a){const b=stkBase(a.portal);let last;
+  for(const ep of [b+'/portal.php',b+'/stalker_portal/server/load.php',b+'/server/load.php']){
+    try{a.ep=ep;a.token='';const h=await stkCall(a,'type=stb&action=handshake&token=');if(h&&h.token){a.token=h.token;await stkCall(a,'type=stb&action=get_profile');return a}}catch(e){last=e}}
+  throw last||new NetErr('errlogin')}
+async function stkLoad(a,kind){if(!a.token)await stkLogin(a);
+  if(kind==='live'){const [g,c]=await Promise.all([stkCall(a,'type=itv&action=get_genres'),stkCall(a,'type=itv&action=get_all_channels')]);
+    return {cats:(g||[]).filter(x=>x.id!=='*').map(x=>({id:String(x.id),name:x.title})),items:((c&&c.data)||[]).map(x=>({kind:'live',id:String(x.id),name:x.name,cat:String(x.tv_genre_id),logo:x.logo||'',cmd:x.cmd,stk:'itv'}))}}
+  if(kind==='movie'){const g=await stkCall(a,'type=vod&action=get_categories');let items=[];
+    for(let p=1;p<=8;p++){const r=await stkCall(a,'type=vod&action=get_ordered_list&category=*&p='+p).catch(()=>null);const d=(r&&r.data)||[];
+      items=items.concat(d.map(x=>({kind:'movie',id:'s'+x.id,name:x.name,cat:String(x.category_id),logo:x.screenshot_uri||'',cmd:x.cmd,stk:'vod',year:x.year||'',rating:x.rating_imdb||''})));if(d.length<10)break}
+    return {cats:(g||[]).filter(x=>x.id!=='*').map(x=>({id:String(x.id),name:x.title})),items}}
+  return {cats:[],items:[]}}
+async function stkLink(a,it){if(!a.token)await stkLogin(a);const j=await stkCall(a,'type='+it.stk+'&action=create_link&cmd='+encodeURIComponent(it.cmd));
+  return String((j&&j.cmd)||'').replace(/^(ffmpeg|ffrt\d?|auto)\s+/i,'').trim()}
 async function loadKind(kind){
   const a=acc();if(!a)return null;DATA[a.id]=DATA[a.id]||{};const D=DATA[a.id];
   if(D[kind])return D[kind];
@@ -76,7 +95,8 @@ async function loadKind(kind){
     const I=(items||[]).map(s=>({kind,id:String(s.stream_id||s.series_id),name:s.name,cat:String(s.category_id),
       logo:s.stream_icon||s.cover||'',ext:s.container_extension||'mp4',rating:s.rating||'',year:s.year||s.releaseDate||''}));
     D[kind]={cats:C,items:I};
-  }else{ await loadM3U(a); }
+  }else if(a.type==='stalker'){ D[kind]=await stkLoad(a,kind); }
+  else{ await loadM3U(a); }
   return D[kind];
 }
 async function loadM3U(a){
@@ -196,8 +216,9 @@ async function viewSearch(){
   },300)};
 }
 let hls=null;
-function viewPlay(){
-  const it=route.item,ep=route.ep;const url=streamUrl(it,ep);
+async function viewPlay(){
+  const it=route.item,ep=route.ep;let url=streamUrl(it,ep);
+  if(it.stk){spinner(it.name,{back:true});try{url=await stkLink(acc(),it)}catch(e){return shell(it.name,errBox(e),{back:true})}}
   shell(ep?ep.title:it.name,`<div class="player"><video id="v" controls playsinline autoplay></video></div><div id="pe"></div>
     <div class="card"><div class="ep"><b style="flex:1">${esc(ep?ep.title:it.name)}</b><button class="fav" id="fv">${favs[favKey(it)]?'★':'☆'}</button></div>
     ${it.year||it.rating?`<div class="dimtxt">${esc(it.year)} ${it.rating?'· ★ '+esc(it.rating):''}</div>`:''}<div id="epg" class="dimtxt"></div></div>`,{back:true});
@@ -228,10 +249,12 @@ async function viewSeries(){
 function viewAdd(first){
   let type='xtream';
   const body=()=>`${first?`<div class="hero"><img src="icons/icon-512.png" alt=""><h2>Globale Player</h2><div class="dimtxt">${t('welcome')}</div></div>`+installBanner():''}
-   <div class="card"><h3>${t('add')}</h3><div class="seg"><button data-ty="xtream" class="${type==='xtream'?'on':''}">${t('xtream')}</button><button data-ty="m3u" class="${type==='m3u'?'on':''}">${t('m3u')}</button></div>
+   <div class="card"><h3>${t('add')}</h3><div class="seg"><button data-ty="xtream" class="${type==='xtream'?'on':''}">${t('xtream')}</button><button data-ty="m3u" class="${type==='m3u'?'on':''}">${t('m3u')}</button><button data-ty="stalker" class="${type==='stalker'?'on':''}">${t('stalker')}</button></div>
    <label class="f">${t('name')}</label><input class="in" id="nm" autocomplete="off">
    ${type==='xtream'?`<label class="f">${t('server')}</label><input class="in" id="sv" placeholder="https://example.com:8080" inputmode="url" autocapitalize="off" autocorrect="off">
    <label class="f">${t('user')}</label><input class="in" id="us" autocapitalize="off" autocorrect="off"><label class="f">${t('pass')}</label><input class="in" id="pw" type="password">`
+   :type==='stalker'?`<label class="f">${t('portal')}</label><input class="in" id="po" placeholder="https://portal.example.com/c/" inputmode="url" autocapitalize="off" autocorrect="off">
+   <label class="f">${t('mac')}</label><input class="in" id="ma" placeholder="00:1A:79:XX:XX:XX" autocapitalize="characters" autocorrect="off"><p class="note">${t('stalkernote')}</p>`
    :`<label class="f">${t('m3uurl')}</label><input class="in" id="mu" placeholder="https://…/playlist.m3u" inputmode="url" autocapitalize="off" autocorrect="off">`}
    <div id="ae"></div><button class="btn" id="sb">${t('save')}</button></div><p class="note">${t('disclaimer')}</p>`;
   const draw=()=>{shell(first?'Globale Player':t('add'),body(),{back:!first,noSettings:!first?false:false});
@@ -241,6 +264,8 @@ function viewAdd(first){
       $('#ae').innerHTML='<div class="spin"></div>';
       try{if(type==='xtream'){a.base=normBase($('#sv').value);a.user=$('#us').value.trim();a.pass=$('#pw').value;
           const j=await getJSON(xApi(a,''));if(!j||!j.user_info||j.user_info.auth===0)throw new NetErr('errlogin');a.name=a.name||(j.server_info&&j.server_info.url)||a.user;}
+        else if(type==='stalker'){a.portal=$('#po').value.trim();a.mac=$('#ma').value.trim().toUpperCase();if(!/^([0-9A-F]{2}:){5}[0-9A-F]{2}$/.test(a.mac))throw new NetErr('errlogin');
+          await stkLogin(a);a.name=a.name||('MAC '+a.mac.slice(-5));}
         else{a.url=$('#mu').value.trim();if(!/^https?:/i.test(a.url))a.url='http://'+a.url;await getText(a.url).then(()=>{});a.name=a.name||'M3U';}
         accounts.push(a);activeId=a.id;LS.set('accounts',accounts);LS.set('active',activeId);stack=[];go({tab:'home'},false);
       }catch(e){$('#ae').innerHTML=errBox(e)}};};
@@ -248,7 +273,7 @@ function viewAdd(first){
 }
 function viewSettings(){
   const th=LS.get('theme','ocean'),mode=LS.get('mode','system'),st=LS.get('style','modern');
-  shell(t('settings'),`<div class="card"><h3>${t('accounts')}</h3><div class="list">${accounts.map(a=>`<div class="row"><div class="letter">${a.type==='xtream'?'X':'M'}</div><div class="t">${esc(a.name)}</div>
+  shell(t('settings'),`<div class="card"><h3>${t('accounts')}</h3><div class="list">${accounts.map(a=>`<div class="row"><div class="letter">${a.type==='xtream'?'X':a.type==='stalker'?'S':'M'}</div><div class="t">${esc(a.name)}</div>
      ${a.id===(acc()&&acc().id)?`<span class="n">${t('active')}</span>`:`<button class="btn ghost" style="width:auto;margin:0;padding:8px 12px" data-use="${a.id}">${t('use')}</button>`}
      <button class="btn ghost" style="width:auto;margin:0;padding:8px 12px" data-rm="${a.id}">${t('remove')}</button></div>`).join('')}</div>
      <button class="btn ghost" id="addn">＋ ${t('addnew')}</button></div>
@@ -257,7 +282,7 @@ function viewSettings(){
    <div class="card"><h3>${t('theme')}</h3><div class="swatches">${Object.entries(THEMES).map(([k,[n,c]])=>`<div class="sw ${k===th?'on':''}" data-th="${k}"><div class="dot" style="background:${c}"></div>${n}</div>`).join('')}</div></div>
    <div class="card"><h3>${t('language')}</h3><div class="seg"><button data-lang="en" class="${lang==='en'?'on':''}">English</button><button data-lang="tr" class="${lang==='tr'?'on':''}">Türkçe</button></div></div>
    <div class="card"><h3>🔒 ${t('pin')}</h3><button class="btn ghost" id="pin">${t('setpin')}${LS.get('pin','')?' ✓':''}</button></div>
-   <div class="card"><h3>${t('about')}</h3><div class="dimtxt">Globale Player Web · ${t('testver')} 0.1</div><p class="note">${t('disclaimer')}</p></div>`,{back:accounts.length>0,noSettings:true});
+   <div class="card"><h3>${t('about')}</h3><div class="dimtxt">Globale Player Web · ${t('testver')} 0.2</div><p class="note">${t('disclaimer')}</p></div>`,{back:accounts.length>0,noSettings:true});
   document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{LS.set('mode',b.dataset.mode);render()});
   document.querySelectorAll('[data-style]').forEach(b=>b.onclick=()=>{LS.set('style',b.dataset.style);render()});
   document.querySelectorAll('[data-th]').forEach(b=>b.onclick=()=>{LS.set('theme',b.dataset.th);render()});
