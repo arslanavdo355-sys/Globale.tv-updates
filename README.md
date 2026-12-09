@@ -55,6 +55,8 @@ More: [Globale Player page](https://arslanavdo355-sys.github.io/Globale.tv-updat
 
 <p align="center"><img src="docs/app/guide/img/en-06-home.webp" width="200" alt="Globale Player Web account menu"> <img src="docs/app/guide/img/en-09-player.webp" width="200" alt="Globale Player Web player"> <img src="docs/app/guide/img/en-11-movies.webp" width="200" alt="Globale Player Web movies"></p>
 
+Topics: [iPhone / iPad without App Store](https://arslanavdo355-sys.github.io/Globale.tv-updates/app/iphone/) · [Stalker portal / MAC player](https://arslanavdo355-sys.github.io/Globale.tv-updates/app/stalker/) · [Online M3U player](https://arslanavdo355-sys.github.io/Globale.tv-updates/app/m3u/) · [Xtream Codes web player](https://arslanavdo355-sys.github.io/Globale.tv-updates/app/xtream/)
+
 **Türkçe:** Globale Player artık tarayıcıda da çalışıyor: iPhone, Safari, Chrome, Yandex, PC ve TV. Ana ekrana ekle, uygulama gibi kullan. [Resimli kullanım rehberi](https://arslanavdo355-sys.github.io/Globale.tv-updates/app/guide/tr/)
 
 ## 📺 Globale.tv screenshots
