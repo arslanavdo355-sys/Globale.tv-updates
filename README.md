@@ -3,7 +3,7 @@
 </p>
 
 <h1 align="center">Globale.tv</h1>
-<p align="center"><b>Free IPTV player for Android TV, Fire TV, phones and tablets</b></p>
+<p align="center"><b>Free TiviMate alternative: IPTV player for Android TV, Google TV and Fire TV Stick</b><br>M3U · Xtream Codes · Stalker/MAC portal · EPG · 6 languages</p>
 
 <p align="center">
   <a href="https://github.com/arslanavdo355-sys/Globale.tv-updates/releases/latest/download/Globale.tv.apk"><b>⬇️ Download APK</b></a>
@@ -21,7 +21,7 @@
 
 ---
 
-**Globale.tv** is a free, modern media player for **Android TV, Google TV, Fire TV / Fire TV Stick, Android boxes** and (in development) **LG webOS**. Add your own M3U or Xtream playlists and watch live TV, movies and series with a clean, remote-friendly interface. No channels or subscriptions are included.
+**Globale.tv** is a free, modern media player for **Android TV, Google TV, Fire TV / Fire TV Stick, Android boxes** and (in development) **LG webOS**. Add your own M3U playlist, Xtream Codes login or Stalker/MAC portal and watch live TV, movies and series with a clean, remote-friendly interface. No channels or subscriptions are included.
 
 ## ⬇️ Download
 
@@ -99,16 +99,43 @@ Illustrated previews of the Globale.tv interface in English.
 
 ## Features
 - Live TV with EPG, categories, favourites and quality badges (SD / HD / FHD / 4K)
-- M3U and Xtream playlists, several playlists in one folder tree
+- M3U playlists, Xtream Codes logins and Stalker/MAC portals, several sources in one folder tree
 - Preview window, clock and weather on the channel screen
 - Movies, series and continue watching
 - Theme, text weight and start-up options in Settings
 - Six languages: English, Turkish, German, French, Russian, Arabic
 - Built for the TV remote
 
-## Using Globale.tv as a TiviMate alternative
+## Globale.tv as a free TiviMate alternative
 
-If you want a remote-friendly IPTV player for Android TV, Globale.tv supports your own M3U and Xtream playlists, a live TV guide and favorites. It also works on Google TV and Fire TV Stick. The player is free. Add your own authorized playlists to watch live TV, movies or series. Channels and subscriptions are supplied by your own provider.
+Looking for a **free TiviMate alternative** for Android TV, Google TV or Fire TV Stick? Globale.tv is a remote-friendly IPTV player with a TV guide (EPG), favourites, movies, series and in-app updates. It plays **your own** M3U playlists, Xtream Codes logins and **Stalker/MAC portals** in one app. It is free, with no subscription tier.
+
+| | Globale.tv |
+|---|---|
+| Price | Free |
+| Platforms | Android TV, Google TV, Fire TV / Fire TV Stick, Android boxes (ARM and x86_64) |
+| Source types | M3U, Xtream Codes, Stalker/MAC portal |
+| Live TV guide (EPG) | Yes |
+| Favourites, quality badges (SD / HD / FHD / 4K) | Yes |
+| Movies, series, continue watching | Yes |
+| Add sources from your phone (web panel) | Yes |
+| Phone and tablet app | Yes: [Globale.player](https://arslanavdo355-sys.github.io/Globale.tv-updates/player/Globale.player.apk) |
+| Languages | English, Türkçe, Deutsch, Français, Русский, العربية |
+| In-app updates | Yes |
+
+Globale.tv is a player only. Channels and subscriptions come from your own provider; none are included. A neutral side-by-side overview is on the [Globale.tv vs TiviMate page](https://arslanavdo355-sys.github.io/Globale.tv-updates/globale-tv-vs-tivimate.html).
+
+### Frequently asked
+
+**Is there a free app like TiviMate?** Yes. Globale.tv is free and works like TiviMate on Android TV, Google TV and Fire TV Stick.
+
+**Does it support Stalker portals / MAC addresses?** Yes, along with M3U and Xtream Codes.
+
+**Does it come with channels?** No. You add your own authorized source.
+
+**Where do I download it?** [Latest APK](https://github.com/arslanavdo355-sys/Globale.tv-updates/releases/latest/download/Globale.tv.apk) or the [download page](https://arslanavdo355-sys.github.io/Globale.tv-updates/). On Fire TV or Android TV, use the Downloader app with code **5881297**.
+
+**Support / community:** [Telegram](https://t.me/GlobaltvPlayer)
 
 ## Roadmap
 - 🔜 **LG webOS** support is planned next
