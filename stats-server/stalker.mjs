@@ -6,6 +6,7 @@
 // (they came from a portal's create_link answer), so it is not an open proxy.
 import { createHmac, randomBytes, timingSafeEqual } from "node:crypto";
 import { Readable } from "node:stream";
+import { gzipSync } from "node:zlib";
 
 const SECRET = process.env.SP_SECRET || randomBytes(32).toString("hex");
 const ORIGINS = ["https://arslanavdo355-sys.github.io", ...(process.env.SP_ORIGINS || "").split(",").filter(Boolean)];
@@ -98,7 +99,14 @@ async function call(req, res, q) {
       }
     } catch {}
   }
-  res.writeHead(r.status, { "content-type": "application/json; charset=utf-8", "cache-control": "no-store", ...cors(req) });
+  const h = { "content-type": "application/json; charset=utf-8", "cache-control": "no-store", ...cors(req) };
+  // Channel lists can be many MB: gzip makes them 5-10x smaller on the phone.
+  if (text.length > 1024 && /\bgzip\b/.test(String(req.headers["accept-encoding"] || ""))) {
+    const z = gzipSync(text, { level: 5 });
+    res.writeHead(r.status, { ...h, "content-encoding": "gzip", "content-length": z.length });
+    return res.end(z);
+  }
+  res.writeHead(r.status, h);
   res.end(text);
 }
 
