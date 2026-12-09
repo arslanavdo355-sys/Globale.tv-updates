@@ -53,3 +53,4 @@ html.dark .err{background:#3a1518;color:#ffb4b4}
 @keyframes s{to{transform:rotate(360deg)}}
 .install{background:linear-gradient(135deg,var(--acc),#8a5cff);color:#fff;border-radius:18px;padding:14px 16px;margin:4px 0 14px;font-size:14px}
 .install b{display:block;font-size:15px;margin-bottom:2px}
+html[dir=rtl] .row .n{direction:ltr}
