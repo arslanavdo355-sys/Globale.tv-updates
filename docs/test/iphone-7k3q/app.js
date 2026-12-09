@@ -601,7 +601,7 @@ function viewSettings(){
   $('#pin').onclick=()=>{const old=LS.get('pin','');if(old&&prompt(t('pinask'))!==old)return;const n=prompt(t('pinnew'))||'';if(n&&!/^\d{4}$/.test(n))return;LS.set('pin',n);unlocked=false;render()};
 }
 
-if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{});
 render();
 if(accounts.some(a=>a.type==='stalker'))fetch(SP+'/ping').catch(()=>{}); // wake the relay early
 })();
