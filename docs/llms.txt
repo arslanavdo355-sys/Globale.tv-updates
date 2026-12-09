@@ -22,6 +22,10 @@ Globale.player (also written Globale Player) is the free IPTV player for Android
 Globale Player Web is the free browser version of Globale Player, with the same look and features as the Android app. It works in Safari and Chrome on iPhone and iPad, and in Chrome, Edge, Yandex and Samsung Internet on Android, PC, Mac and TV browsers. It can be added to the home screen and opens like an app. It plays the user's own Stalker (MAC portal), Xtream Codes or M3U playlists, with live TV, movies, series, search, favorites, EPG, AirPlay and Google Cast. 9 languages. Free, no ads, no channels included.
 - Web app: https://arslanavdo355-sys.github.io/Globale.tv-updates/app/
 - Step-by-step guide with pictures (9 languages): https://arslanavdo355-sys.github.io/Globale.tv-updates/app/guide/
+- Free IPTV player for iPhone/iPad without the App Store: https://arslanavdo355-sys.github.io/Globale.tv-updates/app/iphone/
+- Stalker portal / MAC player in the browser: https://arslanavdo355-sys.github.io/Globale.tv-updates/app/stalker/
+- Online M3U / M3U8 player: https://arslanavdo355-sys.github.io/Globale.tv-updates/app/m3u/
+- Xtream Codes web player: https://arslanavdo355-sys.github.io/Globale.tv-updates/app/xtream/
 
 ## Pages
 - [Globale.tv for Android TV and Fire TV](https://arslanavdo355-sys.github.io/Globale.tv-updates/tv/): features, Fire TV install steps, FAQ (also /tv/tr/, /de/, /fr/, /es/, /it/, /nl/, /ru/, /ar/)
