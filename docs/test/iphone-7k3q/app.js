@@ -37,7 +37,9 @@ tr:{live:'Canlı TV',movies:'Filmler',series:'Diziler',favorites:'Favoriler',sea
  disclaimer:'Globale Player yalnızca bir oynatıcıdır. Kanal, liste veya abonelik içermez. Sadece izleme hakkın olan içerikle kullan.',
  install:'iPhone\'a yükle',installtxt:'Safari\'de Paylaş ⬆︎ simgesine, sonra "Ana Ekrana Ekle"ye dokun. Uygulama gibi tam ekran açılır.',
  welcome:'Kendi listen için ücretsiz oynatıcı',now:'Şimdi',next:'Sonra',about:'Hakkında',testver:'Test sürümü'}};
-let lang=LS.get('lang',(navigator.language||'en').toLowerCase().startsWith('tr')?'tr':'en');
+Object.assign(T,window.GP_LANGS||{});
+const LANGS=[['en','🇬🇧','English'],['tr','🇹🇷','Türkçe'],['de','🇩🇪','Deutsch'],['fr','🇫🇷','Français'],['es','🇪🇸','Español'],['it','🇮🇹','Italiano'],['nl','🇳🇱','Nederlands'],['ru','🇷🇺','Русский'],['ar','🇸🇦','العربية']];
+let lang=LS.get('lang',(()=>{const n=(navigator.language||'en').slice(0,2).toLowerCase();return T[n]?n:'en'})());
 const t=k=>(T[lang]&&T[lang][k])||T.en[k]||k;
 
 /* ---------- theme ---------- */
@@ -47,7 +49,7 @@ function applyTheme(){
   const r=document.documentElement;r.style.setProperty('--acc',THEMES[th][1]);
   const dark=mode==='dark'||(mode==='system'&&matchMedia('(prefers-color-scheme: dark)').matches);
   r.classList.toggle('dark',dark);r.classList.remove('s-classic','s-modern','s-3d');r.classList.add('s-'+st);
-  document.querySelector('meta[name=theme-color]').content=dark?'#0b1020':'#f2f4f8';r.lang=lang;
+  document.querySelector('meta[name=theme-color]').content=dark?'#0b1020':'#f2f4f8';r.lang=lang;r.dir=lang==='ar'?'rtl':'ltr';
 }
 matchMedia('(prefers-color-scheme: dark)').addEventListener&&matchMedia('(prefers-color-scheme: dark)').addEventListener('change',applyTheme);
 
@@ -280,9 +282,9 @@ function viewSettings(){
    <div class="card"><h3>${t('mode')}</h3><div class="seg">${['system','light','dark'].map(m=>`<button data-mode="${m}" class="${m===mode?'on':''}">${t(m)}</button>`).join('')}</div>
      <label class="f">${t('style')}</label><div class="seg">${[['classic','classic'],['modern','modern'],['3d','d3']].map(([k,l])=>`<button data-style="${k}" class="${k===st?'on':''}">${t(l)}</button>`).join('')}</div></div>
    <div class="card"><h3>${t('theme')}</h3><div class="swatches">${Object.entries(THEMES).map(([k,[n,c]])=>`<div class="sw ${k===th?'on':''}" data-th="${k}"><div class="dot" style="background:${c}"></div>${n}</div>`).join('')}</div></div>
-   <div class="card"><h3>${t('language')}</h3><div class="seg"><button data-lang="en" class="${lang==='en'?'on':''}">English</button><button data-lang="tr" class="${lang==='tr'?'on':''}">Türkçe</button></div></div>
+   <div class="card"><h3>${t('language')}</h3><div class="swatches">${LANGS.map(([k,f,n])=>`<div class="sw ${k===lang?'on':''}" data-lang="${k}"><div style="font-size:26px;line-height:1;margin-bottom:6px">${f}</div>${n}</div>`).join('')}</div></div>
    <div class="card"><h3>🔒 ${t('pin')}</h3><button class="btn ghost" id="pin">${t('setpin')}${LS.get('pin','')?' ✓':''}</button></div>
-   <div class="card"><h3>${t('about')}</h3><div class="dimtxt">Globale Player Web · ${t('testver')} 0.2</div><p class="note">${t('disclaimer')}</p></div>`,{back:accounts.length>0,noSettings:true});
+   <div class="card"><h3>${t('about')}</h3><div class="dimtxt">Globale Player Web · ${t('testver')} 0.3</div><p class="note">${t('disclaimer')}</p></div>`,{back:accounts.length>0,noSettings:true});
   document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{LS.set('mode',b.dataset.mode);render()});
   document.querySelectorAll('[data-style]').forEach(b=>b.onclick=()=>{LS.set('style',b.dataset.style);render()});
   document.querySelectorAll('[data-th]').forEach(b=>b.onclick=()=>{LS.set('theme',b.dataset.th);render()});
