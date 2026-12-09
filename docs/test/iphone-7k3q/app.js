@@ -8,7 +8,7 @@ const LS={get(k,d){try{const v=localStorage.getItem('gp.'+k);return v==null?d:JS
 /* ---------- i18n ---------- */
 const T={
 en:{live:'Live TV',movies:'Movies',series:'Series',favorites:'Favorites',search:'Search',settings:'Settings',home:'Home',
- add:'Add playlist',xtream:'Xtream Codes',m3u:'M3U link',stalker:'Stalker / MAC',portal:'Portal URL',mac:'MAC address',stalkernote:'Stalker portals often block web apps. If it does not open, use the Android app.',server:'Server URL',user:'Username',pass:'Password',m3uurl:'Playlist URL',name:'Name (optional)',
+ add:'Add playlist',xtream:'Xtream Codes',m3u:'M3U link',stalker:'Stalker / MAC',portal:'Portal URL',mac:'MAC address',stalkernote:'Works with http portals too. Login goes through our secure Globale server. The first connection can take up to a minute.',errportal:'The portal did not answer. Check the portal address, or the portal may block this MAC.',server:'Server URL',user:'Username',pass:'Password',m3uurl:'Playlist URL',name:'Name (optional)',
  save:'Save and open',categories:'categories',channels:'channels',items:'items',all:'All',searchcat:'Search category',searchall:'Search channels, movies, series',
  loading:'Loading…',empty:'Nothing here yet.',nofav:'Tap ☆ on a channel or movie to add it here.',back:'Back',
  theme:'Theme',mode:'Appearance',system:'System',light:'Light',dark:'Dark',style:'Interface style',classic:'Classic',modern:'Modern',d3:'Extra 3D',language:'Language',
@@ -23,7 +23,7 @@ en:{live:'Live TV',movies:'Movies',series:'Series',favorites:'Favorites',search:
  install:'Install on iPhone',installtxt:'In Safari tap Share ⬆︎ then "Add to Home Screen". It opens full screen like an app.',
  welcome:'Free player for your own playlist',now:'Now',next:'Next',about:'About',testver:'Test version'},
 tr:{live:'Canlı TV',movies:'Filmler',series:'Diziler',favorites:'Favoriler',search:'Ara',settings:'Ayarlar',home:'Ana sayfa',
- add:'Liste ekle',xtream:'Xtream Codes',m3u:'M3U linki',stalker:'Stalker / MAC',portal:'Portal adresi',mac:'MAC adresi',stalkernote:'Stalker portalları çoğu zaman web uygulamalarını engeller. Açılmazsa Android uygulamasını kullan.',server:'Sunucu adresi',user:'Kullanıcı adı',pass:'Şifre',m3uurl:'Liste adresi',name:'Ad (isteğe bağlı)',
+ add:'Liste ekle',xtream:'Xtream Codes',m3u:'M3U linki',stalker:'Stalker / MAC',portal:'Portal adresi',mac:'MAC adresi',stalkernote:'http portallar da çalışır. Giriş güvenli Globale sunucumuz üzerinden yapılır. İlk bağlantı bir dakikaya kadar sürebilir.',errportal:'Portal cevap vermedi. Portal adresini kontrol et veya portal bu MAC\'i engelliyor olabilir.',server:'Sunucu adresi',user:'Kullanıcı adı',pass:'Şifre',m3uurl:'Liste adresi',name:'Ad (isteğe bağlı)',
  save:'Kaydet ve aç',categories:'kategori',channels:'kanal',items:'içerik',all:'Tümü',searchcat:'Kategori ara',searchall:'Kanal, film, dizi ara',
  loading:'Yükleniyor…',empty:'Burada henüz bir şey yok.',nofav:'Bir kanal veya filmde ☆ simgesine dokun, buraya eklenir.',back:'Geri',
  theme:'Tema',mode:'Görünüm',system:'Sistem',light:'Açık',dark:'Koyu',style:'Arayüz stili',classic:'Klasik',modern:'Modern',d3:'Ekstra 3D',language:'Dil',
@@ -71,13 +71,17 @@ const normBase=s=>{s=s.trim().replace(/\/+$/,'');if(!/^https?:\/\//i.test(s))s='
 function xApi(a,action,extra){return `${a.base}/player_api.php?username=${encodeURIComponent(a.user)}&password=${encodeURIComponent(a.pass)}${action?'&action='+action:''}${extra||''}`}
 /* Stalker (MAC portal): best effort, many portals block browsers */
 function stkBase(u){u=normBase(u).replace(/\/c\/?$/,'').replace(/\/(portal\.php|server\/load\.php|stalker_portal.*)$/,'');return u}
-async function stkCall(a,q){const o=a.ep+'?'+q+'&JsHttpRequest=1-xml&mac='+encodeURIComponent(a.mac);const url=upg(o);let r;
-  try{r=await fetch(url,{headers:a.token?{Authorization:'Bearer '+a.token}:{}})}catch(e){throw new NetErr(o!==url?'errmixed':'errnet')}
-  if(!r.ok)throw new NetErr('errnet');let j;try{j=await r.json()}catch(e){throw new NetErr('errnet')}return j&&j.js}
-async function stkLogin(a){const b=stkBase(a.portal);let last;
+const SP=(window.GP_SP||'https://globale-stats.onrender.com')+'/sp';
+async function stkCall(a,q){const target=a.ep+'?'+q+'&JsHttpRequest=1-xml&mac='+encodeURIComponent(a.mac);
+  const url=SP+'/call?u='+encodeURIComponent(target)+'&mac='+encodeURIComponent(a.mac)+(a.token?'&t='+encodeURIComponent(a.token):'');let r;
+  try{r=await fetch(url)}catch(e){throw new NetErr('errnet')}
+  if(r.status===502)throw new NetErr('errportal');if(!r.ok)throw new NetErr('errnet');let j;try{j=await r.json()}catch(e){throw new NetErr('errportal')}return j&&j.js}
+async function stkLogin(a){const b=stkBase(a.portal);let last;fetch(SP+'/ping').catch(()=>{});
   for(const ep of [b+'/portal.php',b+'/stalker_portal/server/load.php',b+'/server/load.php']){
-    try{a.ep=ep;a.token='';const h=await stkCall(a,'type=stb&action=handshake&token=');if(h&&h.token){a.token=h.token;await stkCall(a,'type=stb&action=get_profile');return a}}catch(e){last=e}}
-  throw last||new NetErr('errlogin')}
+    try{a.ep=ep;a.token='';const h=await stkCall(a,'type=stb&action=handshake&token=&prehash=0');if(h&&h.token){a.token=h.token;
+      const p=await stkCall(a,'type=stb&action=get_profile&hd=1&ver=ImageDescription%3A%200.2.18-r23-250%3B&num_banks=2&stb_type=MAG250&image_version=218&video_out=hdmi&auth_second_step=1&hw_version=1.7-BD-00&not_valid_token=0');
+      if(p&&p.blocked==='1')throw new NetErr('errlogin');return a}}catch(e){last=e}}
+  throw (last&&last.code==='errportal'?last:new NetErr('errlogin'))}
 async function stkLoad(a,kind){if(!a.token)await stkLogin(a);
   if(kind==='live'){const [g,c]=await Promise.all([stkCall(a,'type=itv&action=get_genres'),stkCall(a,'type=itv&action=get_all_channels')]);
     return {cats:(g||[]).filter(x=>x.id!=='*').map(x=>({id:String(x.id),name:x.title})),items:((c&&c.data)||[]).map(x=>({kind:'live',id:String(x.id),name:x.name,cat:String(x.tv_genre_id),logo:x.logo||'',cmd:x.cmd,stk:'itv'}))}}
@@ -87,7 +91,9 @@ async function stkLoad(a,kind){if(!a.token)await stkLogin(a);
     return {cats:(g||[]).filter(x=>x.id!=='*').map(x=>({id:String(x.id),name:x.title})),items}}
   return {cats:[],items:[]}}
 async function stkLink(a,it){if(!a.token)await stkLogin(a);const j=await stkCall(a,'type='+it.stk+'&action=create_link&cmd='+encodeURIComponent(it.cmd));
-  return String((j&&j.cmd)||'').replace(/^(ffmpeg|ffrt\d?|auto)\s+/i,'').trim()}
+  const direct=String((j&&j.cmd)||'').replace(/^(ffmpeg|ffrt\d?|auto)\s+/i,'').trim();
+  if(location.protocol==='https:'&&/^https:/i.test(direct)&&!/extension=ts/i.test(direct))return direct;
+  return (j&&j.gp_proxy)||direct}
 async function loadKind(kind){
   const a=acc();if(!a)return null;DATA[a.id]=DATA[a.id]||{};const D=DATA[a.id];
   if(D[kind])return D[kind];
@@ -231,7 +237,7 @@ async function viewPlay(){
   const fail=()=>{$('#pe').innerHTML=`<div class="err">${t(location.protocol==='https:'&&/^http:/i.test(url)?'errmixed':'errplay')}</div>`};
   if(location.protocol==='https:'&&/^http:/i.test(url)){fail();return}
   v.onerror=fail;
-  const isHls=/\.m3u8(\?|$)/i.test(url)||it.kind==='live';
+  const isHls=/\.m3u8(\?|$|%3F|&)/i.test(url)||it.kind==='live';
   if(isHls&&!v.canPlayType('application/vnd.apple.mpegurl')&&window.Hls&&Hls.isSupported()){hls=new Hls();hls.loadSource(url);hls.attachMedia(v);hls.on(Hls.Events.ERROR,(e,d)=>{if(d.fatal)fail()})}
   else v.src=url;
   v.play&&v.play().catch(()=>{});
