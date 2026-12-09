@@ -1,6 +1,7 @@
 import http from "node:http";
 import { readFile, writeFile, rename } from "node:fs/promises";
 import { timingSafeEqual } from "node:crypto";
+import { handleStalker } from "./stalker.mjs";
 
 const PORT = process.env.PORT || 10000;
 const KEY = process.env.STATS_KEY || "";
@@ -65,6 +66,12 @@ const clean = (v, max) => String(v ?? "").replace(/[\u0000-\u001f]/g, " ").trim(
 const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, "http://x");
   if (req.method === "GET" && url.pathname === "/") return send(res, 200, "ok", { "content-type": "text/plain" });
+  if (url.pathname.startsWith("/sp/")) {
+    const ip = ipOf(req);
+    if (url.pathname === "/sp/call" && over("s:" + ip, 300, 6e4)) return send(res, 429, "Too Many Requests");
+    if (url.pathname === "/sp/m" && over("m:" + ip, 2000, 6e4)) return send(res, 429, "Too Many Requests");
+    try { if (await handleStalker(req, res, url, ip)) return; } catch { if (!res.headersSent) return send(res, 500, "error"); return; }
+  }
 
   if (req.method === "POST" && url.pathname === "/api/ping") {
     const ip = ipOf(req);
