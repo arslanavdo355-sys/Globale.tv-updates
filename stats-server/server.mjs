@@ -84,7 +84,7 @@ const server = http.createServer(async (req, res) => {
   }
 
   // TV Premium licence and the phone payment pages (see license.mjs).
-  if (req.method === "GET" && (url.pathname === "/api/license" || url.pathname === "/pay" || url.pathname.startsWith("/pay/"))) {
+  if (req.method === "GET" && (url.pathname === "/api/license" || url.pathname === "/pay" || url.pathname.startsWith("/pay/") || url.pathname.startsWith("/legal/"))) {
     const ip = ipOf(req);
     if (over("l:" + ip, 240, 6e4)) return send(res, 429, "Too Many Requests");
     if (url.pathname === "/pay/go" && over("g:" + ip, 20, 36e5)) return send(res, 429, "Too Many Requests");
