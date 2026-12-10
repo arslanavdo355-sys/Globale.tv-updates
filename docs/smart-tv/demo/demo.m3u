@@ -1,0 +1,11 @@
+#EXTM3U
+#EXTINF:-1 tvg-id="" tvg-logo="https://arslanavdo355-sys.github.io/Globale.tv-updates/smart-tv/demo/logo/1001.png" group-title="Demo",Globale Demo Haber
+https://arslanavdo355-sys.github.io/Globale.tv-updates/smart-tv/demo/s1/index.m3u8
+#EXTINF:-1 tvg-id="" tvg-logo="https://arslanavdo355-sys.github.io/Globale.tv-updates/smart-tv/demo/logo/1004.png" group-title="Demo",Globale Demo Belgesel
+https://arslanavdo355-sys.github.io/Globale.tv-updates/smart-tv/demo/s2/index.m3u8
+#EXTINF:-1 tvg-id="" tvg-logo="https://arslanavdo355-sys.github.io/Globale.tv-updates/smart-tv/demo/logo/1007.png" group-title="Demo",Globale Demo Spor
+https://arslanavdo355-sys.github.io/Globale.tv-updates/smart-tv/demo/s0/index.m3u8
+#EXTINF:-1 tvg-id="" tvg-logo="https://arslanavdo355-sys.github.io/Globale.tv-updates/smart-tv/demo/logo/1010.png" group-title="Demo",Globale Demo Sinema
+https://arslanavdo355-sys.github.io/Globale.tv-updates/smart-tv/demo/s4/index.m3u8
+#EXTINF:-1 tvg-id="" tvg-logo="https://arslanavdo355-sys.github.io/Globale.tv-updates/smart-tv/demo/logo/1013.png" group-title="Demo",Globale Demo Çocuk
+https://arslanavdo355-sys.github.io/Globale.tv-updates/smart-tv/demo/s5/index.m3u8
