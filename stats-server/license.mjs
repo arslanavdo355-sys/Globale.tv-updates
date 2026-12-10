@@ -1,33 +1,32 @@
-// Globale.tv TV Premium: 14-day trial per device, then one payment (PLAN=lifetime: for ever, PLAN=year: 1 year).
-// Payment runs on Stripe Checkout (card, PayPal, Apple Pay, Google Pay). Stripe is the source of
-// truth for payments: the paid-until date is rebuilt from the device's succeeded payments, so a
-// lost data file never loses a customer's year. Only STRIPE_SECRET_KEY is needed, no webhook.
+// Globale.tv TV Premium: one payment (default 9,99 €) opens Premium for life on one device.
+// Modes (env MODE, changeable on Render without an app update):
+//   full_free (default): launch phase. Every feature is free for everyone, nothing is sold, /pay only
+//                        explains that the app is free now. No trial, no time limit.
+//   free:                sales on. Basic playback stays free; advanced features need Premium.
+// Payment runs on Stripe Checkout (card, PayPal, Apple Pay, Google Pay). Stripe is the source of truth:
+// paid status is rebuilt from the device's succeeded payments, so a lost data file never loses a customer.
 //
 // store: get(mac) -> record, set(mac, fields) merges fields into the record.
-// Env: STRIPE_SECRET_KEY (sk_live_… / sk_test_…), PUBLIC_URL (https://globale-stats.onrender.com),
-// PRICE_CENTS (campaign, default 999), NORMAL_PRICE_CENTS (default 1999),
-// CAMPAIGN_END (ISO date, e.g. 2027-03-31; empty = campaign runs until you set it),
-// PLAN (lifetime | year, default lifetime), LICENSE_SIGN_KEY (base64 Ed25519 seed; the TV app holds the
-// matching public key and accepts only answers signed with it), SELLER_NAME, SELLER_ADDRESS, SELLER_EMAIL
-// (shown on the legal pages).
+// Env: MODE, STRIPE_SECRET_KEY (sk_live_… / sk_test_…), PUBLIC_URL (https://globale-stats.onrender.com),
+// PRICE_CENTS (default 999), LICENSE_SIGN_KEY (base64 Ed25519 seed; the TV app holds the matching public
+// key and accepts only answers signed with it), SELLER_NAME, SELLER_ADDRESS, SELLER_EMAIL (legal pages).
 //
 // Security: the TV never decides on its own that it is Premium. Every /api/license answer is signed
-// (Ed25519) over the device MAC, the dates, the server time and a fresh random nonce from the TV, so a
-// copied answer does not work on another TV, an edited answer fails the signature, and an old answer
-// cannot be passed off as a new one. Payments count only when Stripe says they succeeded, were made for
-// this MAC, and were not refunded or disputed. Checkout amounts are set here, never by the phone.
+// (Ed25519) over the device MAC, the mode, the paid flag, the server time and a fresh random nonce from the
+// TV, so a copied answer does not work on another TV, an edited answer fails the signature, and an old
+// answer cannot be passed off as a new one. Payments count only when Stripe says they succeeded, were made
+// for this MAC, and were not refunded or disputed. Checkout amounts are set here, never by the phone.
 import crypto from "node:crypto";
+import { html, legalPage, legalTitle, pickLang, esc, euro, TERMS_VERSION } from "./pages.mjs";
+export { TERMS_VERSION };
 
 const DAY = 864e5;
-const YEAR = 365 * DAY;
-const TRIAL = 14 * DAY;
 const MAC = /^([0-9A-F]{2}:){5}[0-9A-F]{2}$/;
 const STRIPE = process.env.STRIPE_API || "https://api.stripe.com/v1/"; // overridable for tests
 
 const env = (k, d) => process.env[k] || d;
-const LIFETIME = () => env("PLAN", "lifetime") !== "year";
 const FOREVER = Date.parse("2099-12-31T23:59:59Z");
-export const TERMS_VERSION = "2026-12-10";
+export const mode = () => (env("MODE", "full_free") === "free" ? "free" : "full_free");
 
 let signKey = null;
 function signer() {
@@ -49,9 +48,7 @@ export function signed(obj) {
 }
 // A charge that was refunded or disputed does not count.
 const chargeOk = (ch) => !ch || typeof ch === "string" || (!ch.refunded && !ch.disputed && (ch.amount_refunded || 0) < (ch.amount || 1));
-function campaignOn() { const e = env("CAMPAIGN_END", ""); return !e || Date.now() < Date.parse(e + "T23:59:59Z"); }
-function priceCents() { return campaignOn() ? +env("PRICE_CENTS", 999) : +env("NORMAL_PRICE_CENTS", 1999); }
-const euro = (c) => (c / 100).toFixed(2).replace(".", ",") + " €";
+const priceCents = () => +env("PRICE_CENTS", 999);
 
 async function stripe(path, form) {
   const key = env("STRIPE_SECRET_KEY", "");
@@ -106,109 +103,72 @@ async function paidUntil(mac, store) {
   // Refunded or disputed payments found by search are taken away again, also from the stored record.
   const bad = (cache.get(mac)?.bad || []).filter((id) => id in pays);
   if (bad.length) { for (const id of bad) delete pays[id]; store.set(mac, { pays }); }
-  let until = 0;
-  // Lifetime: one payment opens Premium for ever. Year: each payment adds a year from the current end.
-  const times = Object.values(pays).sort((a, b) => a - b);
-  if (LIFETIME()) return times.length ? FOREVER : 0;
-  for (const t of times) until = Math.max(until, t) + YEAR;
-  return until;
+  // Lifetime: one valid payment opens Premium for ever.
+  return Object.keys(pays).length ? FOREVER : 0;
 }
-
-function html(res, status, body) {
-  res.writeHead(status, { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" });
-  res.end(`<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Globale.tv Premium</title>
-<style>body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#0b1020;color:#eef2f7}main{max-width:460px;margin:0 auto;padding:28px 20px}
-h1{font-size:26px;margin:8px 0 4px}.card{background:#141b2e;border:1px solid #26314d;border-radius:18px;padding:18px;margin:16px 0}.k{font-size:12px;letter-spacing:1px;color:#8b98b5;font-weight:700}
-.v{font-size:20px;font-weight:700;margin:2px 0 10px;word-break:break-all}.price{font-size:44px;font-weight:800;color:#facc15}.muted{color:#9aa6c0;font-size:15px;line-height:1.5}
-.camp{color:#fb923c;font-weight:700}a.btn,button{display:block;width:100%;text-align:center;background:#facc15;color:#1a1300;font-weight:800;font-size:19px;border:0;border-radius:14px;padding:16px;margin-top:14px;text-decoration:none}
-ul{padding-left:20px;line-height:1.7}.ok{color:#7be3a4}a{color:#7cc4ff}.chk{display:flex;gap:10px;align-items:flex-start;font-size:15px;line-height:1.5;margin-top:12px}.chk input{width:22px;height:22px;flex:none;margin-top:2px}h2{font-size:19px;margin:22px 0 6px}p,li{line-height:1.6}</style></head><body><main>${body}</main></body></html>`);
-}
-function legalPage(kind) {
-  const who = env("SELLER_NAME", "[Satıcı adı / şirket]"), addr = env("SELLER_ADDRESS", "[Adres]"), mail = env("SELLER_EMAIL", "[E-posta]");
-  const life = LIFETIME();
-  const foot = `<p class=muted>Sürüm ${TERMS_VERSION} · <a href="/legal/terms">Şartlar</a> · <a href="/legal/privacy">Gizlilik</a> · <a href="/legal/imprint">Künye</a></p>`;
-  if (kind === "imprint") return `<h1>Künye</h1><div class=card><p><b>${esc(who)}</b><br>${esc(addr)}<br>E-posta: ${esc(mail)}</p></div>${foot}`;
-  if (kind === "privacy") return `<h1>Gizlilik bildirimi</h1>
-<p>Sorumlu: ${esc(who)}, ${esc(addr)}, ${esc(mail)}.</p>
-<h2>Hangi veriler işlenir?</h2><ul><li>TV'nin MAC adresi / cihaz kimliği ve modeli: deneme süresini ve Premium lisansını bu TV'ye bağlamak için (sözleşmenin ifası).</li><li>Deneme başlangıç tarihi, ödeme tarihi ve Stripe ödeme numarası: lisansı doğrulamak, dolandırıcılığı ve iadeleri yönetmek için.</li><li>Teknik erişim kayıtları (IP adresi, zaman): güvenlik ve kötüye kullanımı önlemek için kısa süre tutulur.</li></ul>
-<h2>Ödeme</h2><p>Ödemeler Stripe Payments Europe Ltd. (İrlanda) tarafından işlenir. Kart, PayPal, Apple Pay ve Google Pay bilgileri bize ulaşmaz; Stripe'ın gizlilik politikası geçerlidir.</p>
-<h2>Oynatma listeleri</h2><p>Eklediğiniz oynatma listeleri ve hesap bilgileri yalnızca TV'nizde saklanır. Web panelle eklenen listeler yalnızca TV'nize aktarmak için panelde tutulur. İzlediğiniz kanallar bize gönderilmez.</p>
-<h2>Haklarınız</h2><p>Bilgi alma, düzeltme, silme, işlemeyi kısıtlama, itiraz ve veri taşınabilirliği haklarına sahipsiniz; ayrıca bir veri koruma denetim makamına şikâyet edebilirsiniz. Talepler için: ${esc(mail)}. Ödeme kayıtları yasal saklama süreleri boyunca tutulur.</p>${foot}`;
-  return `<h1>Kullanım ve satış şartları</h1>
-<h2>1. Hizmet</h2><p>Globale.tv, kullanıcının kendi eklediği oynatma listelerini (M3U, Xtream, Stalker) oynatan bir medya oynatıcıdır. Satıcı ${esc(who)} hiçbir kanal, film, dizi, oynatma listesi ya da içerik satmaz, sunmaz, barındırmaz veya bunlara aracılık etmez. Uygulamada içerik yoktur.</p>
-<h2>2. Kullanıcının sorumluluğu</h2><p>Yalnızca kullanma hakkınız olan oynatma listelerini ve yayınları ekleyebilirsiniz. Telif hakkı ve lisans kurallarına uymak tamamen kullanıcının sorumluluğundadır. Hukuka aykırı kullanım yasaktır; bu durumda lisans iade yapılmadan iptal edilebilir.</p>
-<h2>3. Ücretsiz deneme</h2><p>Her TV 14 gün boyunca tüm özellikleri ücretsiz kullanır. Deneme bitince eklenmiş kanallar izlenmeye devam eder; kanal ekleme, tam ekranda kanal değiştirme, görüntü ve diğer ayarlar ile ek özellikler Premium gerektirir.</p>
-<h2>4. Premium, fiyat ve ödeme</h2><p>Premium ${life ? "tek ödemeyle, satın alındığı TV için süresiz" : "tek ödemeyle, satın alındığı TV için 1 yıl"} geçerlidir. Abonelik veya otomatik yenileme yoktur. Fiyat ödeme sayfasında KDV dahil olarak gösterilir. Lisans, ödeme sayfasında gösterilen MAC adresli tek bir TV'ye bağlıdır ve başka cihaza devredilemez. "Süresiz", uygulama ve lisans sunucusu işletildiği sürece anlamına gelir.</p>
-<h2>5. Cayma hakkı</h2><p>Tüketiciler normalde 14 gün içinde cayma hakkına sahiptir. Premium dijital bir hizmettir ve ödemeden hemen sonra açılır. Ödeme sayfasında hizmetin hemen başlamasını açıkça onaylayıp cayma hakkınızın bununla sona erdiğini kabul ettiğiniz için, hizmet başladıktan sonra cayma hakkı yoktur. Teknik bir sorun nedeniyle Premium açılmazsa ${esc(mail)} adresine yazın; sorun giderilemezse ödeme iade edilir.</p>
-<h2>6. Sorumluluk</h2><p>Uygulama "olduğu gibi" sunulur. Üçüncü kişilere ait yayınların erişilebilirliği, kalitesi veya hukuka uygunluğu için sorumluluk kabul edilmez. Kast ve ağır ihmal ile hayata, vücuda ve sağlığa verilen zararlar için yasal sorumluluk saklıdır.</p>
-<h2>7. Kötüye kullanım</h2><p>Lisans sistemini atlatma, değiştirme, ödemeyi geri çekme (chargeback) veya sahte ödeme girişimlerinde lisans iptal edilir.</p>
-<h2>8. Diğer</h2><p>Alıcının mutad meskeninin bulunduğu ülkenin tüketiciyi koruyan zorunlu hükümleri saklıdır. AB çevrimiçi uyuşmazlık çözümü platformu: https://ec.europa.eu/consumers/odr. Alternatif uyuşmazlık çözüm kurulu önünde uyuşmazlık çözümüne katılma yükümlülüğümüz ve isteğimiz yoktur.</p>${foot}`;
-}
-const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 
 export async function handleLicense(req, res, url, send, store) {
   const p = url.pathname;
   const mac = String(url.searchParams.get("id") || "").toUpperCase().trim();
   const model = String(url.searchParams.get("m") || "").replace(/[^\w .-]/g, "").slice(0, 30);
 
-  // The TV asks for its status. Trial start: the earliest of what the server and the TV remember.
+  // The TV asks for its status: the mode and whether this device paid, signed for this request.
   if (p === "/api/license") {
     const cors = { "access-control-allow-origin": "*" };
     if (!MAC.test(mac)) { send(res, 400, "Bad Request", cors); return true; }
-    const t = +url.searchParams.get("t") || 0;
     const now = Date.now();
-    let start = store.get(mac)?.trialStart || now;
-    if (t > Date.parse("2026-01-01") && t < start) start = t;
-    if (store.get(mac)?.trialStart !== start) store.set(mac, { trialStart: start });
+    const rec = store.get(mac) || {};
+    if (!rec.firstSeen) store.set(mac, { firstSeen: now });
     let until = 0;
-    try { until = await paidUntil(mac, store); } catch { until = store.get(mac)?.paidUntil || 0; }
-    if (until && store.get(mac)?.paidUntil !== until) store.set(mac, { paidUntil: until });
+    // Stripe is asked only when payments can exist (sales on, or this device paid before).
+    if (mode() === "free" || rec.paidUntil || (rec.pending || []).length) {
+      try { until = await paidUntil(mac, store); } catch { until = rec.paidUntil || 0; }
+      if (rec.paidUntil !== until) store.set(mac, { paidUntil: until });
+    }
+    const paid = until > now;
     const nonce = String(url.searchParams.get("n") || "").replace(/[^0-9a-f]/gi, "").slice(0, 64);
-    const lic = signed({ v: 1, mac, trialEnds: start + TRIAL, paidUntil: until, now, nonce });
-    send(res, 200, {
-      lic: lic.payload, sig: lic.sig, lifetime: LIFETIME(),
-      trialEnds: start + TRIAL, paidUntil: until, now,
-      price: euro(priceCents()), normalPrice: euro(+env("NORMAL_PRICE_CENTS", 1999)),
-      campaign: campaignOn() && priceCents() < +env("NORMAL_PRICE_CENTS", 1999), campaignEnds: env("CAMPAIGN_END", "") ? Date.parse(env("CAMPAIGN_END") + "T23:59:59Z") : 0,
-    }, cors);
+    const lic = signed({ v: 2, mac, mode: mode(), paid, now, nonce });
+    send(res, 200, { lic: lic.payload, sig: lic.sig, mode: mode(), paid, now, price: euro(priceCents()) }, cors);
     return true;
   }
 
   // The phone opened the QR code: MAC and model are already filled in, nothing to type.
   if (p === "/pay") {
-    if (!MAC.test(mac)) { html(res, 400, "<h1>Geçersiz QR kod</h1><p class=muted>TV'deki Premium sayfasındaki QR kodu tekrar okutun.</p>"); return true; }
+    const lang = pickLang(url, req);
+    if (!MAC.test(mac)) { html(res, 400, "<h1>Geçersiz QR kod</h1><p class=muted>TV'deki Premium sayfasındaki QR kodu tekrar okutun.</p>", lang); return true; }
+    if (mode() !== "free") {
+      // Launch phase: nothing is sold. The page says so instead of taking money.
+      html(res, 200, `<h1>Globale.tv</h1><div class=card><span class=badge>ŞİMDİ ÜCRETSİZ</span><p>Şu anda Globale.tv'nin tüm özellikleri ücretsiz ve süre sınırı olmadan açık. Ödeme yapmanıza gerek yok.</p><p class=muted>İleride gelişmiş özellikler isteğe bağlı Premium ile açılacak: tek seferlik ${euro(priceCents())}, ömür boyu, abonelik yok. Bu değişiklik önceden uygulamada duyurulur.</p></div><p class=muted><a href="/legal/terms?l=${lang}">Şartlar</a> · <a href="/legal/privacy?l=${lang}">Gizlilik</a> · <a href="/legal/imprint?l=${lang}">Künye</a></p>`, lang);
+      return true;
+    }
     let until = 0; try { until = await paidUntil(mac, store); } catch {}
-    const camp = campaignOn() && priceCents() < +env("NORMAL_PRICE_CENTS", 1999);
-    const q = "id=" + encodeURIComponent(mac) + (model ? "&m=" + encodeURIComponent(model) : "");
-    const life = LIFETIME();
-    const term = life ? "süresiz (tek ödeme)" : "1 yıl";
-    const owned = until > Date.now()
-      ? `<div class=ok>✓ Bu TV ${life || until >= FOREVER ? "süresiz Premium" : new Date(until).toLocaleDateString("tr-TR") + " tarihine kadar Premium. Ödersen 1 yıl daha eklenir"}.</div>` : "";
-    html(res, 200, `<h1>Globale.tv Premium</h1><div class=muted>Smart TV uygulaması için Premium · ${term}</div>
+    const owned = until > Date.now() ? `<div class=ok>✓ Bu TV'de Premium ömür boyu açık.</div>` : "";
+    html(res, 200, `<h1>Globale.tv Premium</h1><div class=muted>Smart TV uygulaması için Premium · ömür boyu (tek ödeme)</div>
 <div class=card><div class=k>BU TV İÇİN</div><div class=k style="margin-top:10px">MAC ADRESİ / CİHAZ KİMLİĞİ</div><div class=v>${esc(mac)}</div>${model ? `<div class=k>CİHAZ</div><div class=v>${esc(model)}</div>` : ""}${owned}</div>
-<div class=card><div class=price>${euro(priceCents())}</div><div class=muted>${life ? "Tek ödeme · bu TV'de süresiz · abonelik yok" : "1 yıl · tek ödeme · otomatik yenileme yok"}</div>${camp ? `<div class=camp>Kampanya fiyatı${env("CAMPAIGN_END", "") ? " (" + new Date(env("CAMPAIGN_END")).toLocaleDateString("tr-TR") + " tarihine kadar)" : ""}. Sonra ${euro(+env("NORMAL_PRICE_CENTS", 1999))}${life ? "" : " / yıl"}.</div>` : ""}
-<ul><li>Kanal ekleme: M3U, Xtream, Stalker, web panel ve QR</li><li>Tam ekranda kanal değiştirme (▲▼, CH+/CH−, numara)</li><li>Ayarların tamamı, görüntü ayarları</li><li>Program rehberi, geri izleme, hatırlatıcılar</li><li>Çoklu ekran, QR kumanda, izleme geçmişi, yedekleme, ebeveyn kilidi</li></ul>
+<div class=card><div class=price>${euro(priceCents())}</div><div class=muted>Tek ödeme · bu TV'de ömür boyu · abonelik yok</div>
+<ul><li>Tam ekranda hızlı kanal değiştirme (▲▼, CH+/CH−, numara)</li><li>Sınırsız oynatma listesi, otomatik güncelleme</li><li>Gelişmiş EPG, geri izleme, hatırlatıcılar, kaldığı yerden devam</li><li>Çoklu ekran, temalar, gelişmiş görüntü/ses/altyazı ayarları</li><li>Ebeveyn kontrolü, yedekleme, QR kumanda</li></ul>
 <p class=muted><b>Önemli:</b> Globale.tv yalnızca bir medya oynatıcıdır. Hiçbir kanal, film, dizi ya da oynatma listesi satmaz, sunmaz veya içermez. Premium yalnızca uygulamanın ek özelliklerini açar.</p>
 <form method=get action="/pay/go"><input type=hidden name=id value="${esc(mac)}">${model ? `<input type=hidden name=m value="${esc(model)}">` : ""}
-<label class=chk><input type=checkbox name=ok value=1 required> <span><a href="/legal/terms" target=_blank>Kullanım ve satış şartlarını</a> ve <a href="/legal/privacy" target=_blank>gizlilik bildirimini</a> okudum. Premium'un ödemeden hemen sonra bu TV'de açılmasını istiyorum; bununla <b>cayma hakkımın sona erdiğini</b> biliyorum.</span></label>
-<button type=submit>Güvenli öde</button></form><div class=muted style="margin-top:10px;text-align:center">Kredi kartı · PayPal · Apple Pay · Google Pay<br>Ödeme Stripe'ın güvenli sayfasında yapılır, kart bilgisi bize gelmez.<br><a href="/legal/terms">Şartlar</a> · <a href="/legal/privacy">Gizlilik</a> · <a href="/legal/imprint">Künye</a></div></div>`);
-    void q;
+<label class=chk><input type=checkbox name=ok value=1 required> <span><a href="/legal/terms?l=tr" target=_blank>Kullanım ve satış şartlarını</a> ve <a href="/legal/privacy?l=tr" target=_blank>gizlilik bildirimini</a> okudum. Premium'un ödemeden hemen sonra bu TV'de açılmasını istiyorum; bununla <b>cayma hakkımın sona erdiğini</b> biliyorum.</span></label>
+<button type=submit>Güvenli öde</button></form><div class=muted style="margin-top:10px;text-align:center">Kredi kartı · PayPal · Apple Pay · Google Pay<br>Ödeme Stripe'ın güvenli sayfasında yapılır, kart bilgisi bize gelmez.<br><a href="/legal/terms">Şartlar</a> · <a href="/legal/privacy">Gizlilik</a> · <a href="/legal/imprint">Künye</a></div></div>`, lang);
     return true;
   }
 
   // Legal pages linked from the payment page and the TV app.
   if (p === "/legal/terms" || p === "/legal/privacy" || p === "/legal/imprint") {
-    html(res, 200, legalPage(p.split("/")[2]));
+    const kind = p.split("/")[2], lang = pickLang(url, req);
+    html(res, 200, legalPage(kind, lang), lang, legalTitle(kind, lang));
     return true;
   }
 
   if (p === "/pay/go") {
     if (!MAC.test(mac)) { html(res, 400, "<h1>Geçersiz QR kod</h1>"); return true; }
-    if (url.searchParams.get("ok") !== "1") {
+    // Nothing is sold in the launch phase, and never without the consent box.
+    if (mode() !== "free" || url.searchParams.get("ok") !== "1") {
       res.writeHead(303, { location: "/pay?id=" + encodeURIComponent(mac) + (model ? "&m=" + encodeURIComponent(model) : ""), "cache-control": "no-store" }); res.end(); return true;
     }
     const consent = new Date().toISOString() + " terms " + TERMS_VERSION;
-    const name = LIFETIME() ? "Globale.tv Premium · süresiz" : "Globale.tv Premium · 1 yıl";
+    const name = "Globale.tv Premium · ömür boyu";
     const base = env("PUBLIC_URL", "https://globale-stats.onrender.com");
     try {
       const s = await stripe("checkout/sessions", {
