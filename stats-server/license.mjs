@@ -1,4 +1,4 @@
-// Globale.tv TV Premium: 14-day trial per device, then one payment (PLAN=lifetime: for ever, PLAN=year: 1 year).
+// Globale.tv TV Premium: 14-day trial per device, then one payment (PLAN=year (default): 1 year, PLAN=lifetime: for ever).
 // Payment runs on Stripe Checkout (card, PayPal, Apple Pay, Google Pay). Stripe is the source of
 // truth for payments: the paid-until date is rebuilt from the device's succeeded payments, so a
 // lost data file never loses a customer's year. Only STRIPE_SECRET_KEY is needed, no webhook.
@@ -7,7 +7,7 @@
 // Env: STRIPE_SECRET_KEY (sk_live_… / sk_test_…), PUBLIC_URL (https://globale-stats.onrender.com),
 // PRICE_CENTS (campaign, default 999), NORMAL_PRICE_CENTS (default 1999),
 // CAMPAIGN_END (ISO date, e.g. 2027-03-31; empty = campaign runs until you set it),
-// PLAN (lifetime | year, default lifetime), LICENSE_SIGN_KEY (base64 Ed25519 seed; the TV app holds the
+// PLAN (year | lifetime, default year), LICENSE_SIGN_KEY (base64 Ed25519 seed; the TV app holds the
 // matching public key and accepts only answers signed with it), SELLER_NAME, SELLER_ADDRESS, SELLER_EMAIL
 // (shown on the legal pages).
 //
@@ -25,7 +25,7 @@ const MAC = /^([0-9A-F]{2}:){5}[0-9A-F]{2}$/;
 const STRIPE = process.env.STRIPE_API || "https://api.stripe.com/v1/"; // overridable for tests
 
 const env = (k, d) => process.env[k] || d;
-const LIFETIME = () => env("PLAN", "lifetime") !== "year";
+const LIFETIME = () => env("PLAN", "year") === "lifetime";
 const FOREVER = Date.parse("2099-12-31T23:59:59Z");
 export const TERMS_VERSION = "2026-12-10";
 
