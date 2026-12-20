@@ -315,11 +315,11 @@ async function viewSearch(){
   },300)};
 }
 document.addEventListener('visibilitychange',()=>{const v=$('#v');if(document.hidden&&v&&!v.paused&&!LS.get('bgplay',true)&&!document.pictureInPictureElement)v.pause()});
-let hls=null,mts=null,sleepT=null,sleepEnd=0,posT=null;
+let hls=null,mts=null,sleepT=null,sleepEnd=0,posT=null,liveWatch=null;
 const pct=(n,m)=>m?n/m:0;
 function loadScript(src){return new Promise((ok,no)=>{const old=document.querySelector('script[data-src="'+src+'"]');if(old){if(old.dataset.ok)return ok();old.addEventListener('load',ok);return}
   const s=document.createElement('script');s.src=src;s.dataset.src=src;s.onload=()=>{s.dataset.ok=1;ok()};s.onerror=no;document.head.appendChild(s)})}
-function stopPlayer(){clearInterval(posT);if(hls){hls.destroy();hls=null}if(mts){try{mts.destroy()}catch(e){}mts=null}}
+function stopPlayer(){clearInterval(posT);clearInterval(liveWatch);liveWatch=null;if(hls){hls.destroy();hls=null}if(mts){try{mts.destroy()}catch(e){}mts=null}}
 /* watch history + resume positions (like the Android app) */
 const posKey=it=>((it&&it.acc)||(acc()&&acc().id)||'')+'|'+favKey(it); // per playlist, so equal ids in two playlists don't mix
 function savePos(it,v){if(!LS.get('history',true)||!v||!it||it.kind==='live'||!v.duration||!isFinite(v.duration))return;
@@ -385,8 +385,7 @@ const IPHONE_PLAYER_STYLE=`<style>
   .iphone-player-head.live{position:sticky;top:0;z-index:5;background:var(--bg)}
   .iphone-player-head .player{margin:0 0 12px;border-radius:0}
   .iphone-player-head .player video{max-height:42vh}
-  .iphone-channel-guide{margin-bottom:14px}
-  .iphone-channel-guide h2,.iphone-channels h2{margin:0 0 8px;font-size:16px}
+  .iphone-channels select{margin-bottom:10px}
   .iphone-channels .row[aria-current="true"]{outline:2px solid var(--acc);outline-offset:-2px}
   .iphone-channels .list{margin-bottom:8px}
   .iphone-channels [hidden]{display:none}
@@ -403,48 +402,34 @@ const IPHONE_PLAYER_STYLE=`<style>
     #app:has(.iphone-player-head)>main{display:none}
   }
 </style>`;
-const iPhoneLabels={
-  tr:{guide:'Program rehberi',channels:'Kanal listesi',noGuide:'Program bilgisi yok.'},
-  de:{guide:'Programmführer',channels:'Kanalliste',noGuide:'Keine Programminformationen.'},
-  en:{guide:'Programme guide',channels:'Channel list',noGuide:'No programme information.'}
-};
+const iPhoneFolderLabel={tr:'Kanal klasörü',de:'Senderordner',en:'Channel folder'};
 async function bindIPhoneChannels(a,it,view){
-  const root=$('#iphone-channels');
-  const search=$('#iphone-channel-search');
+  const root=$('#iphone-channels'),folder=$('#iphone-channel-folder');
   const more=$('#iphone-channel-more'),previous=$('#iphone-channel-prev');
-  if(!root||!search||!more||!previous)return;
-  const cat=view.liveCat||it.cat;
-  let items=[it],cats=[];
-  try{
-    const d=await loadKind('live');
-    if(route!==view||!root.isConnected)return;
-    const hidden=hiddenSet(a,'live');
-    cats=d.cats||[];
-    const locked=new Set(cats.filter(x=>!unlocked&&LS.get('pin','')&&isAdult(x.name)&&x.id!==it.cat).map(x=>x.id));
-    if(d.lazy&&cat&&cat!=='*'&&!hidden.has(cat)){
-      d.byCat=d.byCat||{};
-      if(!d.byCat[cat])d.byCat[cat]=await stkCat(a,'live',cat);
-      items=d.byCat[cat].filter(x=>!locked.has(x.cat));
-    }else if(!d.lazy){
-      items=d.items.filter(x=>(cat==='*'||x.cat===cat)&&!hidden.has(x.cat)&&!locked.has(x.cat));
-    }
-  }catch(e){}
-  if(route!==view||!root.isConnected)return;
-  if(!items.some(x=>x.id===it.id))items=[it,...items];
+  if(!root||!folder||!more||!previous)return;
+  const active=()=>route===view&&root.isConnected;
+  let d;
+  try{d=await loadKind('live')}catch(e){}
+  if(!active())return;
+  const hidden=hiddenSet(a,'live'),cats=(d?.cats||[]).filter(x=>!hidden.has(x.id));
+  const options=d?.lazy?cats:[{id:'*',name:A('all_channels')},...cats];
+  let cat=view.liveCat||it.cat,revision=0,offset=0,items=[];
+  if(!options.some(x=>x.id===cat))cat=options[0]?.id||'';
+  folder.innerHTML=options.map(x=>`<option value="${esc(x.id)}">${esc(x.name)}</option>`).join('');
+  folder.value=cat;
+  folder.disabled=!options.length;
   const pageSize=80;
-  let offset=0;
-  let filtered=items;
   const renderPage=()=>{
-    const page=filtered.slice(offset,offset+pageSize);
+    const page=items.slice(offset,offset+pageSize);
     root.innerHTML=itemsHTML(page,'live');
     previous.hidden=offset===0;
-    more.hidden=offset+pageSize>=filtered.length;
+    more.hidden=offset+pageSize>=items.length;
     root.querySelectorAll('[data-i]').forEach(row=>{
       const item=page[+row.dataset.i];
       if(item.id===it.id)row.setAttribute('aria-current','true');
       const select=()=>{
         if(item.id===it.id||needPin(cats.find(x=>x.id===item.cat)?.name||''))return;
-        route={...view,item};
+        route={...view,item,liveCat:cat,liveRecovery:undefined};
         render();
       };
       row.onclick=e=>{if(!e.target.closest('[data-f]'))select()};
@@ -455,25 +440,47 @@ async function bindIPhoneChannels(a,it,view){
       const item=page[+btn.dataset.f];
       toggleFav(item);
       favBtn(btn,item);
-      if(item.id===it.id){const active=$('#fv');if(active)favBtn(active,item)}
     });
   };
-  search.oninput=()=>{
-    const query=search.value.trim().toLocaleLowerCase();
-    filtered=items.filter(x=>String(x.name||'').toLocaleLowerCase().includes(query));
+  const showFolder=async next=>{
+    const current=++revision;
+    cat=next;
     offset=0;
-    renderPage();
+    view.liveCat=next;
+    more.hidden=previous.hidden=true;
+    root.textContent=t('loading');
+    try{
+      if(!d)items=[it];
+      else if(d.lazy&&cat){
+        d.byCat=d.byCat||{};
+        const loaded=d.byCat[next]||await stkCat(a,'live',next);
+        if(!active()||current!==revision)return;
+        d.byCat[next]=loaded;
+        items=loaded;
+      }else{
+        const locked=new Set(cats.filter(x=>!unlocked&&LS.get('pin','')&&isAdult(x.name)&&x.id!==it.cat).map(x=>x.id));
+        items=d.items.filter(x=>(next==='*'||x.cat===next)&&!hidden.has(x.cat)&&!locked.has(x.cat));
+      }
+    }catch(e){if(active()&&current===revision)root.innerHTML=errBox(e);return}
+    if(active()&&current===revision)renderPage();
+  };
+  folder.onchange=()=>{
+    const next=folder.value;
+    if(needPin(cats.find(x=>x.id===next)?.name||'')){folder.value=cat;return}
+    showFolder(next);
   };
   const turn=direction=>{offset+=direction*pageSize;renderPage();root.scrollIntoView({block:'start'})};
   previous.onclick=()=>turn(-1);
   more.onclick=()=>turn(1);
-  renderPage();
+  if(cat!==it.cat&&needPin(cats.find(x=>x.id===cat)?.name||'')){folder.value='';root.innerHTML=itemsHTML([],'live');return}
+  showFolder(cat);
 }
 async function viewPlay(){
   const view=route;
   const it=view.item,ep=view.ep,a=acc();const title=ep?ep.title:it.name;
   const iPhone=/iPhone|iPod/i.test(navigator.userAgent);
-  const labels=iPhoneLabels[lang]||iPhoneLabels.en;
+  const folderLabel=iPhoneFolderLabel[lang]||iPhoneFolderLabel.en;
+  const reconnecting=view.liveRecovery?.count>0;
   let urls=it.local?[it.url]:candidates(it,ep);
   let external=it.url;
   if(it.stk){spinner(it.name,{back:true});try{const link=await stkLink(a,it);urls=link.urls;external=link.external}catch(e){if(route===view)return shell(it.name,errBox(e),{back:true});return}if(route!==view)return}
@@ -491,11 +498,10 @@ async function viewPlay(){
      <button data-p="sleep">${ic('moon')}<span id="slp">${A('pl_sleep')}</span></button><button data-p="pip">${ic('pip')}${A('pip_title')}</button><button data-p="full">${ic('full')}${A('cd_fullscreen')}</button>
      <button data-p="cast">${ic('cast')}${t('cast')}</button>${it.local?'':`<button data-p="ext">${ic('ext')}${A('cd_external')}</button>`}${next?`<button data-p="next">${ic('next')}${t('nextep')}</button>`:''}</div>
     <div id="pe"></div><div id="tracks"></div>
-    <div class="card"><div class="ep"><b style="flex:1;font-size:17px">${esc(title)}</b>${it.local?'':`<button class="fav ${favs[favKey(it)]?'on':''}" id="fv">${ic(favs[favKey(it)]?'star':'staro')}</button>`}</div>
-    ${it.year||it.rating?`<div class="dimtxt">${esc(it.year)} ${it.rating?'· ★ '+esc(it.rating):''}</div>`:''}<div id="epg" class="dimtxt"></div></div>${iPhoneLive?`<section class="card iphone-channel-guide"><h2>${esc(labels.guide)}</h2><div class="dimtxt" id="iphone-guide" aria-live="polite">${esc(t('loading'))}</div></section>
-    <section class="iphone-channels"><h2>${esc(labels.channels)}</h2><div class="search">${ic('search')}<input id="iphone-channel-search" aria-label="${esc(A('search_channels'))}" placeholder="${esc(A('search_channels'))}"></div><div id="iphone-channels"></div><button id="iphone-channel-prev" class="btn ghost" hidden>${esc(t('back'))}</button><button id="iphone-channel-more" class="btn ghost" hidden>${esc(t('next'))}</button></section>`:''}`,{back:true,iphoneMedia:iPhone?video:null,pinVideo:iPhoneLive});
+    ${!iPhoneLive?`<div class="card"><div class="ep"><b style="flex:1;font-size:17px">${esc(title)}</b>${it.local?'':`<button class="fav ${favs[favKey(it)]?'on':''}" id="fv">${ic(favs[favKey(it)]?'star':'staro')}</button>`}</div>
+    ${it.year||it.rating?`<div class="dimtxt">${esc(it.year)} ${it.rating?'· ★ '+esc(it.rating):''}</div>`:''}<div id="epg" class="dimtxt"></div></div>`:`<section class="iphone-channels"><label class="f" for="iphone-channel-folder">${esc(folderLabel)}</label><select class="in" id="iphone-channel-folder" disabled></select><div id="iphone-channels"></div><button id="iphone-channel-prev" class="btn ghost" hidden>${esc(t('back'))}</button><button id="iphone-channel-more" class="btn ghost" hidden>${esc(t('next'))}</button></section>`}`,{back:true,iphoneMedia:iPhone?video:null,pinVideo:iPhoneLive});
   if(iPhoneLive)bindIPhoneChannels(a,it,view);
-  const fv=$('#fv');if(fv)fv.onclick=()=>{toggleFav(it);favBtn(fv,it);const listed=$('#iphone-channels [aria-current="true"] [data-f]');if(listed)favBtn(listed,it)};
+  const fv=$('#fv');if(fv)fv.onclick=()=>{toggleFav(it);favBtn(fv,it)};
   const v=$('#v');stopPlayer();if(LS.get('pip',true)){v.setAttribute('autopictureinpicture','');v.autoPictureInPicture=true}addRecent(ep?{...it,ep}:it);
   const msg=m=>{const e=$('#pmsg');if(e){e.textContent=m||'';e.style.display=m?'block':'none'}};
   const openExternalMenu=()=>{
@@ -572,8 +578,37 @@ async function viewPlay(){
     }
     fail(code?'MEDIA-'+code:'');
   };
+  const recovery=view.liveRecovery||{count:0};
+  let lastTime=v.currentTime,lastAdvance=performance.now(),healthySince=null;
+  const reopenLive=()=>{
+    if(!iPhoneLive||route!==view||!v.isConnected||document.hidden)return;
+    if(recovery.count>=3){stopPlayer();showError('LIVE-STALL');return}
+    route={...view,liveRecovery:{count:recovery.count+1}};
+    render();
+  };
+  const watchLive=()=>{
+    if(!iPhoneLive||liveWatch!==null)return;
+    lastTime=v.currentTime;
+    lastAdvance=performance.now();
+    healthySince=null;
+    liveWatch=setInterval(()=>{
+      if(route!==view||!v.isConnected){clearInterval(liveWatch);liveWatch=null;return}
+      const now=performance.now();
+      if(document.hidden||v.paused||v.seeking){lastAdvance=now;healthySince=null;return}
+      if(Math.abs(v.currentTime-lastTime)>0.05){
+        lastTime=v.currentTime;lastAdvance=now;
+        if(healthySince===null)healthySince=now;
+        if(now-healthySince>=10000)recovery.count=0;
+        return;
+      }
+      const stalledFor=now-lastAdvance;
+      if(stalledFor>=2000)healthySince=null;
+      if(stalledFor>=5000)reopenLive();
+      else if(stalledFor>=1000&&v.readyState<3)msg(t('reconnect'));
+    },1000);
+  };
   let stallCheck;
-  v.onplaying=()=>{clearTimeout(stallCheck);stallCheck=undefined;started=true;retries=0;mediaCode='';$('#pe').replaceChildren();msg('')};
+  v.onplaying=()=>{clearTimeout(stallCheck);stallCheck=undefined;started=true;retries=0;mediaCode='';$('#pe').replaceChildren();msg('');watchLive()};
   v.onwaiting=()=>{
     if(!started||vod)return;
     if(!iPhone){msg('');return}
@@ -586,11 +621,12 @@ async function viewPlay(){
       if(!v.seeking)msg(t('reconnect'));
     },1000);
   };
-  v.onstalled=()=>{if(!vod&&!hls&&!mts&&started){setTimeout(()=>{if(route.item===it&&v.readyState<3){v.load();v.play().catch(()=>{})}},4000)}};
+  v.onstalled=()=>{if(!iPhoneLive&&!vod&&!hls&&!mts&&started){setTimeout(()=>{if(route.item===it&&v.readyState<3){v.load();v.play().catch(()=>{})}},4000)}};
   // resume where you stopped
   const P=LS.get('pos',{})[posKey(it)];if(vod&&P&&P.t>30&&P.t<P.d-60)v.addEventListener('loadedmetadata',()=>{try{v.currentTime=P.t}catch(e){}},{once:true});
   posT=setInterval(()=>savePos(it,v),5000);v.onpause=()=>savePos(it,v);
-  v.onended=()=>{savePos(it,v);if(next&&LS.get('autonext',true))playQueue(q,qi+1,true)};
+  v.onended=()=>{if(iPhoneLive){reopenLive();return}savePos(it,v);if(next&&LS.get('autonext',true))playQueue(q,qi+1,true)};
+  if(iPhoneLive&&reconnecting)msg(t('reconnect'));
   start(urls[0]);
   window.addEventListener('online',function on(){if(route.item!==it){window.removeEventListener('online',on);return}if(!vod&&v.isConnected){stopPlayer();start(urls[i])}});
   // player toolbar
@@ -620,11 +656,10 @@ async function viewPlay(){
     if(k===' '||k==='k'){e.preventDefault();v.paused?v.play():v.pause()}else if(k==='ArrowLeft'&&vod)act.b10();else if(k==='ArrowRight'&&vod)act.f10();
     else if(k==='f'||k==='F')act.full();else if(k==='m'||k==='M')v.muted=!v.muted;else if(k==='Backspace'||k==='BrowserBack'){e.preventDefault();back()}};
   // programme guide (now / next)
-  if(it.kind==='live')liveEpg(a,it).catch(()=>[]).then(L=>{
+  if(it.kind==='live'&&!iPhoneLive)liveEpg(a,it).catch(()=>[]).then(L=>{
     if(route!==view)return;
-    const e=$(iPhoneLive?'#iphone-guide':'#epg');
+    const e=$('#epg');
     if(e&&L&&L.length)e.innerHTML=`<b>${t('now')}:</b> ${esc(L[0])}${L[1]?`<br><b>${t('next')}:</b> ${esc(L[1])}`:''}`;
-    else if(e&&iPhoneLive)e.textContent=labels.noGuide;
   });
 }
 /* Cast like YouTube: AirPlay on Apple devices, Google Cast (Chromecast, Android TV, Google TV) in Chrome */
