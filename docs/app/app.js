@@ -126,7 +126,8 @@ async function stkCat(a,kind,cat,onFirst,extra){if(!a.token)await stkLogin(a);co
 async function stkLink(a,it){if(!a.token)await stkLogin(a);const j=await stkCall(a,'type='+(it.stk==='series'?'vod':it.stk)+'&action=create_link&cmd='+encodeURIComponent(it.cmd)+(it.epnum?'&series='+it.epnum:''));
   const direct=String((j&&j.cmd)||'').replace(/^(ffmpeg|ffrt\d?|auto)\s+/i,'').trim();
   const l=[];if(location.protocol!=='https:'||/^https:/i.test(direct))l.push(direct.replace(/([?&]extension=)ts\b/i,'$1m3u8'),direct);
-  if(j&&j.gp_proxy)l.push(j.gp_proxy);if(j&&j.gp_proxy_ts)l.push(j.gp_proxy_ts);if(!l.length)l.push(direct);return [...new Set(l)]}
+  if(j&&j.gp_proxy)l.push(j.gp_proxy);if(j&&j.gp_proxy_ts)l.push(j.gp_proxy_ts);if(!l.length)l.push(direct);
+  return {urls:[...new Set(l)],external:direct}}
 function saveEp(a){const x=accounts.find(y=>y.id===a.id);if(x&&x.ep!==a.ep){x.ep=a.ep;LS.set('accounts',accounts.map(y=>({...y,token:''})))}}
 const LC='gp-lists';
 async function cacheGet(k){try{const c=await caches.open(LC);const r=await c.match('/lists/'+encodeURIComponent(k));return r?await r.json():null}catch(e){return null}}
@@ -366,15 +367,19 @@ async function attach(v,url,live,onFatal){
     if(window.mpegts&&mpegts.getFeatureList().mseLivePlayback){
       mts=mpegts.createPlayer({type:'mpegts',isLive:live,url},{enableWorker:true,lazyLoad:false,liveBufferLatencyChasing:false,autoCleanupSourceBuffer:true});
       mts.on(mpegts.Events.ERROR,()=>onFatal());mts.attachMediaElement(v);mts.load();return}}
-  if(explicitTs&&nativeHls){onFatal();return} // No compatible MPEG-TS engine is available.
+  if(explicitTs&&nativeHls){onFatal('TS');return} // No compatible MPEG-TS engine is available.
   v.src=url}
 function fillTracks(){const bar=$('#tracks');if(!bar)return;bar.dataset.ready=1}
 async function viewPlay(){
   const it=route.item,ep=route.ep,a=acc();const title=ep?ep.title:it.name;
   let urls=it.local?[it.url]:candidates(it,ep);
-  if(it.stk){spinner(it.name,{back:true});try{urls=await stkLink(a,it)}catch(e){return shell(it.name,errBox(e),{back:true})}if(route.item!==it)return}
-  urls=urls.filter(Boolean).map(u=>it.local?u:upg(u));
-  {const pk=LS.get('player','builtin');if(pk!=='builtin'&&EXT[pk]&&!it.local&&urls[0])location.href=extLink(pk,urls[0]);}
+  let external=it.url;
+  if(it.stk){spinner(it.name,{back:true});try{const link=await stkLink(a,it);urls=link.urls;external=link.external}catch(e){return shell(it.name,errBox(e),{back:true})}if(route.item!==it)return}
+  urls=urls.filter(Boolean);
+  if(!/^https?:\/\//i.test(external||''))external=urls.find(u=>/^https?:\/\//i.test(u));
+  const suppliedHttp=urls.length>0&&urls.every(u=>/^http:\/\//i.test(u));
+  urls=urls.map(u=>it.local?u:upg(u));
+  {const pk=LS.get('player','builtin');if(pk!=='builtin'&&EXT[pk]&&!it.local&&external)location.href=extLink(pk,external);}
   const q=route.queue||null,qi=route.qi||0,next=q&&q[qi+1];
   const vod=it.kind!=='live';
   shell(title,`<div class="player"><video id="v" controls playsinline autoplay preload="auto" x-webkit-airplay="allow"></video><div class="pmsg" id="pmsg"></div></div>
@@ -388,24 +393,39 @@ async function viewPlay(){
   const fv=$('#fv');if(fv)fv.onclick=()=>{toggleFav(it);favBtn(fv,it)};
   const v=$('#v');stopPlayer();if(LS.get('pip',true)){v.setAttribute('autopictureinpicture','');v.autoPictureInPicture=true}addRecent(ep?{...it,ep}:it);
   const msg=m=>{const e=$('#pmsg');if(e){e.textContent=m||'';e.style.display=m?'block':'none'}};
+  const showError=code=>{
+    const panel=$('#pe');
+    msg('');
+    const reason=location.protocol==='https:'&&suppliedHttp?'errmixed':'errplay';
+    panel.innerHTML=`<div class="err">${esc(t(reason))}${code?' ('+esc(code)+')':''}</div>`;
+    if(it.local||!external)return;
+    const button=document.createElement('button');
+    button.type='button';
+    button.className='btn';
+    button.textContent=({tr:'VLC ile aç',de:'In VLC öffnen'})[lang]||'Open in VLC';
+    button.onclick=()=>{location.href=extLink('vlc',external)};
+    panel.appendChild(button);
+  };
   let i=0,retries=0,started=false,attempt=0;
+  let mediaCode='';
   const start=async url=>{
     const current=++attempt;
     try{
-      await attach(v,url,!vod,()=>{if(current===attempt)fail()});
+      await attach(v,url,!vod,code=>{if(current===attempt)fail(code||'ENGINE')});
       if(current===attempt&&v.isConnected)await v.play().catch(()=>{});
     }catch(e){if(current===attempt&&v.isConnected)fail()}
   };
-  const fail=()=>{if(route.item!==it||!v.isConnected)return;
+  const fail=(code='')=>{if(route.item!==it||!v.isConnected)return;
+    if(code&&(!mediaCode||mediaCode==='TS'))mediaCode=code;
     const failed=++attempt;
     stopPlayer();
     if(i+1<urls.length){i++;msg(t('trying'));start(urls[i]);return}
     if(!vod&&urls.length&&retries<2){retries++;i=0;msg(t('reconnect'));setTimeout(()=>{if(failed===attempt&&v.isConnected)start(urls[0])},2500);return}
-    msg('');$('#pe').innerHTML=`<div class="err">${t(location.protocol==='https:'&&/^http:/i.test(urls[i]||'')?'errmixed':'errplay')}</div>`};
+    showError(mediaCode)};
   if(!urls.length){fail();return}
-  if(location.protocol==='https:'&&urls.every(u=>/^http:/i.test(u))){$('#pe').innerHTML=`<div class="err">${t('errmixed')}</div>`;return}
-  v.onerror=()=>{if(!hls&&!mts)fail()};
-  v.onplaying=()=>{started=true;retries=0;msg('')};v.onwaiting=()=>{if(started&&!vod)msg('')};
+  if(location.protocol==='https:'&&urls.every(u=>/^http:/i.test(u))){showError('HTTP');return}
+  v.onerror=()=>{if(!hls&&!mts)fail(v.error?'MEDIA-'+v.error.code:'')};
+  v.onplaying=()=>{started=true;retries=0;mediaCode='';$('#pe').replaceChildren();msg('')};v.onwaiting=()=>{if(started&&!vod)msg('')};
   v.onstalled=()=>{if(!vod&&!hls&&!mts&&started){setTimeout(()=>{if(route.item===it&&v.readyState<3){v.load();v.play().catch(()=>{})}},4000)}};
   // resume where you stopped
   const P=LS.get('pos',{})[posKey(it)];if(vod&&P&&P.t>30&&P.t<P.d-60)v.addEventListener('loadedmetadata',()=>{try{v.currentTime=P.t}catch(e){}},{once:true});
@@ -430,7 +450,7 @@ async function viewPlay(){
       if(m){sleepEnd=Date.now()+m*6e4;const tick=()=>{const left=Math.ceil((sleepEnd-Date.now())/6e4);const s=$('#slp');if(left<=0){clearInterval(sleepT);sleepT=null;const vv=$('#v');if(vv)vv.pause();if(s)s.textContent=A('pl_sleep');return}if(s)s.textContent=A('pl_sleep_left',left)};tick();sleepT=setInterval(tick,15000)}}}))),
     pip:()=>{try{if(document.pictureInPictureElement)document.exitPictureInPicture();else if(v.requestPictureInPicture)v.requestPictureInPicture();else if(v.webkitSetPresentationMode)v.webkitSetPresentationMode(v.webkitPresentationMode==='picture-in-picture'?'inline':'picture-in-picture')}catch(e){}},
     full:()=>{const p=v.parentElement;if(p.requestFullscreen&&!/iPhone|iPod/.test(navigator.userAgent))p.requestFullscreen().catch(()=>v.webkitEnterFullscreen&&v.webkitEnterFullscreen());else if(v.webkitEnterFullscreen)v.webkitEnterFullscreen();else if(v.requestFullscreen)v.requestFullscreen()},
-    ext:()=>sheet(t('extp'),extList().map(k=>({label:EXT[k],fn:()=>{location.href=extLink(k,urls[i]||urls[0])}})).concat([{label:t('copy')+' URL',fn:()=>copyText(urls[i]||urls[0])}])),
+    ext:()=>sheet(t('extp'),extList().map(k=>({label:EXT[k],fn:()=>{location.href=extLink(k,external||urls[i]||urls[0])}})).concat([{label:t('copy')+' URL',fn:()=>copyText(urls[i]||urls[0])}])),
     cast:()=>castTo(v,urls[i]||urls[0],title,it),
     next:()=>playQueue(q,qi+1,true)};
   document.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>act[b.dataset.p]&&act[b.dataset.p]());
