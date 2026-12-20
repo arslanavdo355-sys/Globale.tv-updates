@@ -374,9 +374,9 @@ async function attach(v,url,live,onFatal,engineOverride=''){
     if(isAppleMobile()&&'disableRemotePlayback' in v)v.disableRemotePlayback=true;
     try{await loadScript('mpegts.js')}catch(e){}
     if(!v.isConnected)return;
-    if(window.mpegts&&mpegts.getFeatureList()[live?'mseLivePlayback':'msePlayback']){
+    if(window.mpegts&&mpegts.getFeatureList()[isAppleMobile()&&!live?'msePlayback':'mseLivePlayback']){
       mts=mpegts.createPlayer({type:'mpegts',isLive:live,url},{enableWorker:true,lazyLoad:false,liveBufferLatencyChasing:false,autoCleanupSourceBuffer:true});
-      mts.on(mpegts.Events.ERROR,()=>onFatal('TS-PLAYBACK'));mts.attachMediaElement(v);mts.load();return}}
+      mts.on(mpegts.Events.ERROR,()=>onFatal(isAppleMobile()?'TS-PLAYBACK':undefined));mts.attachMediaElement(v);mts.load();return}}
   if((explicitTs&&nativeHls)||engineOverride==='ts'){onFatal('TS');return} // No compatible MPEG-TS engine is available.
   v.src=url}
 function fillTracks(){const bar=$('#tracks');if(!bar)return;bar.dataset.ready=1}
