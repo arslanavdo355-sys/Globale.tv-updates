@@ -335,10 +335,11 @@ function extLink(k,u){const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(/
   if(k==='vlc')return vlcLink(u);if(k==='infuse')return 'infuse://x-callback-url/play?url='+e;if(k==='outplayer')return 'outplayer://'+u;if(k==='nplayer')return 'nplayer-'+u;
   if(k==='mx')return 'intent:'+u+'#Intent;package=com.mxtech.videoplayer.ad;type=video/*;end';if(k==='just')return 'intent:'+u+'#Intent;package=com.brouken.player;type=video/*;end';
   if(k==='kodi')return and?'intent:'+u+'#Intent;package=org.xbmc.kodi;type=video/*;end':u;return u}
-function extList(){const ios=/iPhone|iPad|iPod|Macintosh/.test(navigator.userAgent),and=/Android/i.test(navigator.userAgent);
+function isAppleMobile(){return /iPhone|iPad|iPod/i.test(navigator.userAgent)||(/Macintosh/i.test(navigator.userAgent)&&navigator.maxTouchPoints>1)}
+function extList(){const ios=isAppleMobile(),and=/Android/i.test(navigator.userAgent);
   return and?['vlc','mx','just','kodi']:ios?['vlc','infuse','outplayer','nplayer']:['vlc']}
 function vlcLink(u){const ua=navigator.userAgent;
-  if(/iPhone|iPad|iPod|Macintosh/.test(ua)&&'ontouchend' in document)return 'vlc-x-callback://x-callback-url/stream?url='+encodeURIComponent(u);
+  if(isAppleMobile())return 'vlc-x-callback://x-callback-url/stream?url='+encodeURIComponent(u);
   if(/Android/i.test(ua))return 'intent:'+u+'#Intent;package=org.videolan.vlc;type=video/*;end';
   return 'vlc://'+u}
 // list of addresses to try, best first (Android app: "Trying another connection method…")
@@ -399,6 +400,13 @@ async function viewPlay(){
   const fv=$('#fv');if(fv)fv.onclick=()=>{toggleFav(it);favBtn(fv,it)};
   const v=$('#v');stopPlayer();if(LS.get('pip',true)){v.setAttribute('autopictureinpicture','');v.autoPictureInPicture=true}addRecent(ep?{...it,ep}:it);
   const msg=m=>{const e=$('#pmsg');if(e){e.textContent=m||'';e.style.display=m?'block':'none'}};
+  const openExternalMenu=()=>{
+    if(!external)return;
+    const options=extList().map(k=>({label:EXT[k],fn:()=>{location.href=extLink(k,external)}}));
+    options.push({label:t('copy')+' URL',fn:()=>copyText(external)});
+    if(isAppleMobile())options.push({label:'VLC · App Store',fn:()=>window.open('https://apps.apple.com/app/vlc-media-player/id650377962','_blank','noopener')});
+    sheet(t('extp'),options);
+  };
   const showError=code=>{
     const panel=$('#pe');
     msg('');
@@ -411,6 +419,18 @@ async function viewPlay(){
     button.textContent=({tr:'VLC ile aç',de:'In VLC öffnen'})[lang]||'Open in VLC';
     button.onclick=()=>{location.href=extLink('vlc',external)};
     panel.appendChild(button);
+    const players=document.createElement('button');
+    players.type='button';
+    players.className='btn';
+    players.textContent=({tr:'Başka oynatıcı seç',de:'Anderen Player wählen'})[lang]||'Choose another player';
+    players.onclick=openExternalMenu;
+    panel.appendChild(players);
+    const copy=document.createElement('button');
+    copy.type='button';
+    copy.className='btn';
+    copy.textContent=({tr:'Yayın adresini kopyala',de:'Stream-Adresse kopieren'})[lang]||'Copy stream URL';
+    copy.onclick=()=>copyText(external);
+    panel.appendChild(copy);
   };
   let i=0,retries=0,started=false,attempt=0;
   let mediaCode='',usingHlsFallback=false;
@@ -472,7 +492,7 @@ async function viewPlay(){
       if(m){sleepEnd=Date.now()+m*6e4;const tick=()=>{const left=Math.ceil((sleepEnd-Date.now())/6e4);const s=$('#slp');if(left<=0){clearInterval(sleepT);sleepT=null;const vv=$('#v');if(vv)vv.pause();if(s)s.textContent=A('pl_sleep');return}if(s)s.textContent=A('pl_sleep_left',left)};tick();sleepT=setInterval(tick,15000)}}}))),
     pip:()=>{try{if(document.pictureInPictureElement)document.exitPictureInPicture();else if(v.requestPictureInPicture)v.requestPictureInPicture();else if(v.webkitSetPresentationMode)v.webkitSetPresentationMode(v.webkitPresentationMode==='picture-in-picture'?'inline':'picture-in-picture')}catch(e){}},
     full:()=>{const p=v.parentElement;if(p.requestFullscreen&&!/iPhone|iPod/.test(navigator.userAgent))p.requestFullscreen().catch(()=>v.webkitEnterFullscreen&&v.webkitEnterFullscreen());else if(v.webkitEnterFullscreen)v.webkitEnterFullscreen();else if(v.requestFullscreen)v.requestFullscreen()},
-    ext:()=>sheet(t('extp'),extList().map(k=>({label:EXT[k],fn:()=>{location.href=extLink(k,external||urls[i]||urls[0])}})).concat([{label:t('copy')+' URL',fn:()=>copyText(urls[i]||urls[0])}])),
+    ext:openExternalMenu,
     cast:()=>castTo(v,urls[i]||urls[0],title,it),
     next:()=>playQueue(q,qi+1,true)};
   document.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>act[b.dataset.p]&&act[b.dataset.p]());
