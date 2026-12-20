@@ -347,21 +347,27 @@ function candidates(it,ep){const a=acc();if(it.url){const u=it.url;const l=[u];i
   if(it.kind==='live')return [`${a.base}/live/${a.user}/${a.pass}/${it.id}.m3u8`,`${a.base}/live/${a.user}/${a.pass}/${it.id}.ts`,`${a.base}/${a.user}/${a.pass}/${it.id}`];
   if(it.kind==='movie')return [`${a.base}/movie/${a.user}/${a.pass}/${it.id}.${it.ext||'mp4'}`];
   if(ep)return [`${a.base}/series/${a.user}/${a.pass}/${ep.id}.${ep.container_extension||'mp4'}`];return []}
-async function attach(v,url,live,onFatal){
+const isHlsAddress=url=>/\.m3u8|extension(=|%3D)m3u8|mpegurl/i.test(url);
+const isTsAddress=url=>/\.ts(\?|$|%3F|&)|extension(=|%3D)ts/i.test(url);
+function mayUseHlsFallback(url,live){
+  return isHlsAddress(url)||(live&&!isTsAddress(url)&&!/\.(mp4|m4v|mkv|mov|webm|avi|mpd)(\?|$)/i.test(url));
+}
+async function attach(v,url,live,onFatal,useHlsFallback=false){
   const nativeHls=!!v.canPlayType('application/vnd.apple.mpegurl');
-  const isHls=/\.m3u8|extension(=|%3D)m3u8|mpegurl/i.test(url);
-  const explicitTs=/\.ts(\?|$|%3F|&)|extension(=|%3D)ts/i.test(url);
+  const isHls=isHlsAddress(url);
+  const explicitTs=isTsAddress(url);
   const isTs=!isHls&&(explicitTs||(!nativeHls&&live&&!/\.(mp4|mkv|mov|webm|avi)(\?|$)/i.test(url)));
-  if(isHls&&!nativeHls){if(!window.Hls)await loadScript('hls.min.js');
+  if((isHls&&!nativeHls)||useHlsFallback){if(!window.Hls)await loadScript('hls.min.js');
     if(!v.isConnected)return;
-    if(window.Hls&&Hls.isSupported()){let net=0,got=false;
-      hls=new Hls({enableWorker:true,lowLatencyMode:false,maxBufferLength:live?20:60,backBufferLength:30,liveSyncDurationCount:3,manifestLoadingMaxRetry:4,levelLoadingMaxRetry:4,fragLoadingMaxRetry:6});
+    if(window.Hls&&Hls.isSupported()){let net=0,got=false,recovered=false;
+      const engine=hls=new Hls({enableWorker:true,lowLatencyMode:false,maxBufferLength:live?20:60,backBufferLength:30,liveSyncDurationCount:3,manifestLoadingMaxRetry:4,levelLoadingMaxRetry:4,fragLoadingMaxRetry:6});
       hls.on(Hls.Events.ERROR,(e,d)=>{if(!d.fatal)return;
-        if(d.type===Hls.ErrorTypes.MEDIA_ERROR){hls.recoverMediaError();return}
-        if(d.type===Hls.ErrorTypes.NETWORK_ERROR&&got&&++net<=3){setTimeout(()=>hls&&hls.startLoad(),1500*net);return}onFatal()});
+        if(d.type===Hls.ErrorTypes.MEDIA_ERROR&&!recovered){recovered=true;engine.recoverMediaError();return}
+        if(d.type===Hls.ErrorTypes.NETWORK_ERROR&&got&&++net<=3){setTimeout(()=>{if(hls===engine)engine.startLoad()},1500*net);return}onFatal(d.type===Hls.ErrorTypes.NETWORK_ERROR?'HLS-NETWORK':'HLS-MEDIA')});
       hls.on(Hls.Events.FRAG_LOADED,()=>{net=0;got=true});
       hls.on(Hls.Events.MANIFEST_PARSED,()=>{fillTracks()});hls.on(Hls.Events.AUDIO_TRACKS_UPDATED,fillTracks);hls.on(Hls.Events.SUBTITLE_TRACKS_UPDATED,fillTracks);
-      hls.loadSource(url);hls.attachMedia(v);return}}
+      hls.loadSource(url);hls.attachMedia(v);return}
+    if(useHlsFallback){onFatal('HLS-UNAVAILABLE');return}}
   if(isTs){try{await loadScript('mpegts.js')}catch(e){}
     if(!v.isConnected)return;
     if(window.mpegts&&mpegts.getFeatureList().mseLivePlayback){
@@ -407,16 +413,20 @@ async function viewPlay(){
     panel.appendChild(button);
   };
   let i=0,retries=0,started=false,attempt=0;
-  let mediaCode='';
-  const start=async url=>{
+  let mediaCode='',usingHlsFallback=false;
+  const triedHlsFallback=new Set();
+  const start=async (url,useHlsFallback=false)=>{
     const current=++attempt;
+    usingHlsFallback=useHlsFallback;
+    if('disableRemotePlayback' in v)v.disableRemotePlayback=useHlsFallback;
+    if(useHlsFallback){v.removeAttribute('src');v.load()}
     try{
-      await attach(v,url,!vod,code=>{if(current===attempt)fail(code||'ENGINE')});
+      await attach(v,url,!vod,code=>{if(current===attempt)fail(code||'ENGINE')},useHlsFallback);
       if(current===attempt&&v.isConnected)await v.play().catch(()=>{});
     }catch(e){if(current===attempt&&v.isConnected)fail()}
   };
   const fail=(code='')=>{if(route.item!==it||!v.isConnected)return;
-    if(code&&(!mediaCode||mediaCode==='TS'))mediaCode=code;
+    if(code&&(!mediaCode||mediaCode==='TS'||code==='HLS-NETWORK'))mediaCode=code;
     const failed=++attempt;
     stopPlayer();
     if(i+1<urls.length){i++;msg(t('trying'));start(urls[i]);return}
@@ -424,7 +434,19 @@ async function viewPlay(){
     showError(mediaCode)};
   if(!urls.length){fail();return}
   if(location.protocol==='https:'&&urls.every(u=>/^http:/i.test(u))){showError('HTTP');return}
-  v.onerror=()=>{if(!hls&&!mts)fail(v.error?'MEDIA-'+v.error.code:'')};
+  v.onerror=()=>{
+    if(hls||mts||usingHlsFallback)return;
+    const url=urls[i],code=v.error?.code;
+    if(code===4&&/^https:\/\//i.test(url)&&v.canPlayType('application/vnd.apple.mpegurl')&&
+       mayUseHlsFallback(url,!vod)&&!triedHlsFallback.has(url)){
+      triedHlsFallback.add(url);
+      mediaCode='MEDIA-4';
+      msg(t('trying'));
+      start(url,true);
+      return;
+    }
+    fail(code?'MEDIA-'+code:'');
+  };
   v.onplaying=()=>{started=true;retries=0;mediaCode='';$('#pe').replaceChildren();msg('')};v.onwaiting=()=>{if(started&&!vod)msg('')};
   v.onstalled=()=>{if(!vod&&!hls&&!mts&&started){setTimeout(()=>{if(route.item===it&&v.readyState<3){v.load();v.play().catch(()=>{})}},4000)}};
   // resume where you stopped
