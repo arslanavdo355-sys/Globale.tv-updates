@@ -349,8 +349,10 @@ function candidates(it,ep){const a=acc();if(it.url){const u=it.url;const l=[u];i
 async function attach(v,url,live,onFatal){
   const nativeHls=!!v.canPlayType('application/vnd.apple.mpegurl');
   const isHls=/\.m3u8|extension(=|%3D)m3u8|mpegurl/i.test(url);
-  const isTs=/\.ts(\?|$|%3F|&)|extension(=|%3D)ts/i.test(url)||(live&&!isHls&&!/\.(mp4|mkv|mov|webm|avi)(\?|$)/i.test(url));
+  const explicitTs=/\.ts(\?|$|%3F|&)|extension(=|%3D)ts/i.test(url);
+  const isTs=!isHls&&(explicitTs||(!nativeHls&&live&&!/\.(mp4|mkv|mov|webm|avi)(\?|$)/i.test(url)));
   if(isHls&&!nativeHls){if(!window.Hls)await loadScript('hls.min.js');
+    if(!v.isConnected)return;
     if(window.Hls&&Hls.isSupported()){let net=0,got=false;
       hls=new Hls({enableWorker:true,lowLatencyMode:false,maxBufferLength:live?20:60,backBufferLength:30,liveSyncDurationCount:3,manifestLoadingMaxRetry:4,levelLoadingMaxRetry:4,fragLoadingMaxRetry:6});
       hls.on(Hls.Events.ERROR,(e,d)=>{if(!d.fatal)return;
@@ -359,11 +361,12 @@ async function attach(v,url,live,onFatal){
       hls.on(Hls.Events.FRAG_LOADED,()=>{net=0;got=true});
       hls.on(Hls.Events.MANIFEST_PARSED,()=>{fillTracks()});hls.on(Hls.Events.AUDIO_TRACKS_UPDATED,fillTracks);hls.on(Hls.Events.SUBTITLE_TRACKS_UPDATED,fillTracks);
       hls.loadSource(url);hls.attachMedia(v);return}}
-  if(isTs&&!nativeHls){try{await loadScript('mpegts.js')}catch(e){}
+  if(isTs){try{await loadScript('mpegts.js')}catch(e){}
+    if(!v.isConnected)return;
     if(window.mpegts&&mpegts.getFeatureList().mseLivePlayback){
       mts=mpegts.createPlayer({type:'mpegts',isLive:live,url},{enableWorker:true,lazyLoad:false,liveBufferLatencyChasing:false,autoCleanupSourceBuffer:true});
       mts.on(mpegts.Events.ERROR,()=>onFatal());mts.attachMediaElement(v);mts.load();return}}
-  if(isTs&&nativeHls){onFatal();return} // Safari cannot play raw .ts: go to the next address
+  if(explicitTs&&nativeHls){onFatal();return} // No compatible MPEG-TS engine is available.
   v.src=url}
 function fillTracks(){const bar=$('#tracks');if(!bar)return;bar.dataset.ready=1}
 async function viewPlay(){
@@ -385,10 +388,19 @@ async function viewPlay(){
   const fv=$('#fv');if(fv)fv.onclick=()=>{toggleFav(it);favBtn(fv,it)};
   const v=$('#v');stopPlayer();if(LS.get('pip',true)){v.setAttribute('autopictureinpicture','');v.autoPictureInPicture=true}addRecent(ep?{...it,ep}:it);
   const msg=m=>{const e=$('#pmsg');if(e){e.textContent=m||'';e.style.display=m?'block':'none'}};
-  let i=0,retries=0,started=false;
-  const fail=()=>{if(route.item!==it)return;stopPlayer();
-    if(i+1<urls.length){i++;msg(t('trying'));attach(v,urls[i],!vod,fail);v.play&&v.play().catch(()=>{});return}
-    if(!vod&&retries<2){retries++;i=0;msg(t('reconnect'));setTimeout(()=>{if(route.item===it){attach(v,urls[0],true,fail);v.play().catch(()=>{})}},2500);return}
+  let i=0,retries=0,started=false,attempt=0;
+  const start=async url=>{
+    const current=++attempt;
+    try{
+      await attach(v,url,!vod,()=>{if(current===attempt)fail()});
+      if(current===attempt&&v.isConnected)await v.play().catch(()=>{});
+    }catch(e){if(current===attempt&&v.isConnected)fail()}
+  };
+  const fail=()=>{if(route.item!==it||!v.isConnected)return;
+    const failed=++attempt;
+    stopPlayer();
+    if(i+1<urls.length){i++;msg(t('trying'));start(urls[i]);return}
+    if(!vod&&urls.length&&retries<2){retries++;i=0;msg(t('reconnect'));setTimeout(()=>{if(failed===attempt&&v.isConnected)start(urls[0])},2500);return}
     msg('');$('#pe').innerHTML=`<div class="err">${t(location.protocol==='https:'&&/^http:/i.test(urls[i]||'')?'errmixed':'errplay')}</div>`};
   if(!urls.length){fail();return}
   if(location.protocol==='https:'&&urls.every(u=>/^http:/i.test(u))){$('#pe').innerHTML=`<div class="err">${t('errmixed')}</div>`;return}
@@ -399,8 +411,8 @@ async function viewPlay(){
   const P=LS.get('pos',{})[posKey(it)];if(vod&&P&&P.t>30&&P.t<P.d-60)v.addEventListener('loadedmetadata',()=>{try{v.currentTime=P.t}catch(e){}},{once:true});
   posT=setInterval(()=>savePos(it,v),5000);v.onpause=()=>savePos(it,v);
   v.onended=()=>{savePos(it,v);if(next&&LS.get('autonext',true))playQueue(q,qi+1,true)};
-  attach(v,urls[0],!vod,fail);v.play&&v.play().catch(()=>{});
-  window.addEventListener('online',function on(){if(route.item!==it){window.removeEventListener('online',on);return}if(!vod){stopPlayer();attach(v,urls[i],true,fail);v.play().catch(()=>{})}});
+  start(urls[0]);
+  window.addEventListener('online',function on(){if(route.item!==it){window.removeEventListener('online',on);return}if(!vod&&v.isConnected){stopPlayer();start(urls[i])}});
   // player toolbar
   const speeds=[0.5,0.75,1,1.25,1.5,2];
   const act={b10:()=>{v.currentTime=Math.max(0,v.currentTime-10)},f10:()=>{v.currentTime=Math.min(v.duration||1e9,v.currentTime+10)},
