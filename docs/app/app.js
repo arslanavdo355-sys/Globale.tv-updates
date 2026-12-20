@@ -354,14 +354,14 @@ const isTsAddress=url=>/\.ts(\?|$|%3F|&)|extension(=|%3D)ts/i.test(url);
 function mayUseHlsFallback(url,live){
   return isHlsAddress(url)||(live&&!isTsAddress(url)&&!/\.(mp4|m4v|mkv|mov|webm|avi|mpd)(\?|$)/i.test(url));
 }
-async function attach(v,url,live,onFatal,engineOverride=''){
+async function attach(v,url,live,onFatal,engineOverride='',isCurrent=()=>v.isConnected){
   const nativeHls=!!v.canPlayType('application/vnd.apple.mpegurl');
   const isHls=isHlsAddress(url);
   const explicitTs=isTsAddress(url);
   const isTs=engineOverride==='ts'||(!isHls&&(explicitTs||(!nativeHls&&live&&!/\.(mp4|mkv|mov|webm|avi)(\?|$)/i.test(url))));
   const useHlsFallback=engineOverride==='hls';
   if((isHls&&!nativeHls)||useHlsFallback){if(!window.Hls)await loadScript('hls.min.js');
-    if(!v.isConnected)return;
+    if(!isCurrent())return;
     if(window.Hls&&Hls.isSupported()){let net=0,got=false,recovered=false;
       const engine=hls=new Hls({enableWorker:true,lowLatencyMode:false,maxBufferLength:live?20:60,backBufferLength:30,liveSyncDurationCount:3,manifestLoadingMaxRetry:4,levelLoadingMaxRetry:4,fragLoadingMaxRetry:6});
       hls.on(Hls.Events.ERROR,(e,d)=>{if(!d.fatal)return;
@@ -374,7 +374,7 @@ async function attach(v,url,live,onFatal,engineOverride=''){
   if(isTs){
     if(isAppleMobile()&&'disableRemotePlayback' in v)v.disableRemotePlayback=true;
     try{await loadScript('mpegts.js')}catch(e){}
-    if(!v.isConnected)return;
+    if(!isCurrent())return;
     if(window.mpegts&&mpegts.getFeatureList()[isAppleMobile()&&!live?'msePlayback':'mseLivePlayback']){
       mts=mpegts.createPlayer({type:'mpegts',isLive:live,url},{enableWorker:true,lazyLoad:false,liveBufferLatencyChasing:false,autoCleanupSourceBuffer:true});
       mts.on(mpegts.Events.ERROR,()=>onFatal(isAppleMobile()?'TS-PLAYBACK':undefined));mts.attachMediaElement(v);mts.load();return}}
@@ -386,6 +386,9 @@ const IPHONE_PLAYER_STYLE=`<style>
   .iphone-player-head .player{margin:0 0 12px;border-radius:0}
   .iphone-player-head .player video{max-height:42vh}
   .iphone-channels select{margin-bottom:10px}
+  .iphone-zap{position:absolute;z-index:2;top:50%;transform:translateY(-50%);width:44px;height:44px;border:0;border-radius:50%;background:#0009;color:#fff;font-size:30px;line-height:1;cursor:pointer}
+  .iphone-zap.prev{left:calc(8px + env(safe-area-inset-left))}.iphone-zap.next{right:calc(8px + env(safe-area-inset-right))}
+  .iphone-zap:disabled,.iphone-zap[hidden]{display:none}
   .iphone-channels .row[aria-current="true"]{outline:2px solid var(--acc);outline-offset:-2px}
   .iphone-channels .list{margin-bottom:8px}
   .iphone-channels [hidden]{display:none}
@@ -407,7 +410,7 @@ async function bindIPhoneChannels(a,it,view){
   const root=$('#iphone-channels'),folder=$('#iphone-channel-folder');
   const more=$('#iphone-channel-more'),previous=$('#iphone-channel-prev');
   if(!root||!folder||!more||!previous)return;
-  const active=()=>route===view&&root.isConnected;
+  const active=()=>root.isConnected&&route.view==='play'&&acc()?.id===a.id;
   let d;
   try{d=await loadKind('live')}catch(e){}
   if(!active())return;
@@ -419,19 +422,29 @@ async function bindIPhoneChannels(a,it,view){
   folder.value=cat;
   folder.disabled=!options.length;
   const pageSize=80;
+  const left=$('#iphone-zap-prev'),right=$('#iphone-zap-next');
+  const changeChannel=item=>{
+    if(!item||item.id===route.item.id||needPin(cats.find(x=>x.id===item.cat)?.name||''))return;
+    route={...route,item,liveCat:cat,liveRecovery:undefined};
+    const index=items.indexOf(item);
+    if(index<offset||index>=offset+pageSize)offset=Math.floor(index/pageSize)*pageSize;
+    renderPage();
+    viewPlay(true);
+  };
   const renderPage=()=>{
+    const selected=items.findIndex(x=>x.id===route.item.id);
+    left.disabled=selected<=0;
+    right.disabled=selected+1>=items.length;
+    left.onclick=()=>changeChannel(items[selected-1]);
+    right.onclick=()=>changeChannel(items[selected+1]);
     const page=items.slice(offset,offset+pageSize);
     root.innerHTML=itemsHTML(page,'live');
     previous.hidden=offset===0;
     more.hidden=offset+pageSize>=items.length;
     root.querySelectorAll('[data-i]').forEach(row=>{
       const item=page[+row.dataset.i];
-      if(item.id===it.id)row.setAttribute('aria-current','true');
-      const select=()=>{
-        if(item.id===it.id||needPin(cats.find(x=>x.id===item.cat)?.name||''))return;
-        route={...view,item,liveCat:cat,liveRecovery:undefined};
-        render();
-      };
+      if(item.id===route.item.id)row.setAttribute('aria-current','true');
+      const select=()=>changeChannel(item);
       row.onclick=e=>{if(!e.target.closest('[data-f]'))select()};
       row.onkeydown=e=>{if(e.target===row&&(e.key==='Enter'||e.key===' ')){e.preventDefault();select()}};
     });
@@ -446,7 +459,8 @@ async function bindIPhoneChannels(a,it,view){
     const current=++revision;
     cat=next;
     offset=0;
-    view.liveCat=next;
+    route.liveCat=next;
+    left.disabled=right.disabled=true;
     more.hidden=previous.hidden=true;
     root.textContent=t('loading');
     try{
@@ -475,7 +489,7 @@ async function bindIPhoneChannels(a,it,view){
   if(cat!==it.cat&&needPin(cats.find(x=>x.id===cat)?.name||'')){folder.value='';root.innerHTML=itemsHTML([],'live');return}
   showFolder(cat);
 }
-async function viewPlay(){
+async function viewPlay(reuse=false){
   const view=route;
   const it=view.item,ep=view.ep,a=acc();const title=ep?ep.title:it.name;
   const iPhone=/iPhone|iPod/i.test(navigator.userAgent);
@@ -483,27 +497,41 @@ async function viewPlay(){
   const reconnecting=view.liveRecovery?.count>0;
   let urls=it.local?[it.url]:candidates(it,ep);
   let external=it.url;
-  if(it.stk){spinner(it.name,{back:true});try{const link=await stkLink(a,it);urls=link.urls;external=link.external}catch(e){if(route===view)return shell(it.name,errBox(e),{back:true});return}if(route!==view)return}
-  urls=urls.filter(Boolean);
-  if(!/^https?:\/\//i.test(external||''))external=urls.find(u=>/^https?:\/\//i.test(u));
-  const suppliedHttp=urls.length>0&&urls.every(u=>/^http:\/\//i.test(u));
-  urls=urls.map(u=>it.local?u:upg(u));
-  {const pk=LS.get('player','builtin');if(pk!=='builtin'&&EXT[pk]&&!it.local&&external)location.href=extLink(pk,external);}
+  if(it.stk&&!iPhone){spinner(it.name,{back:true});try{const link=await stkLink(a,it);urls=link.urls;external=link.external}catch(e){if(route===view)return shell(it.name,errBox(e),{back:true});return}if(route!==view)return}
   const q=route.queue||null,qi=route.qi||0,next=q&&q[qi+1];
   const vod=it.kind!=='live';
-  const video='<div class="player"><video id="v" controls playsinline autoplay preload="auto" x-webkit-airplay="allow"></video><div class="pmsg" id="pmsg"></div></div>';
   const iPhoneLive=iPhone&&!vod&&!it.local;
-  shell(title,`${iPhone?IPHONE_PLAYER_STYLE:video}<div class="pbar">${vod?`<button data-p="b10">${ic('rew')}10 s</button><button data-p="f10">${ic('fwd')}10 s</button><button data-p="speed">${ic('speed')}<span id="spd">1×</span></button>`:''}
+  const reuseVideo=iPhoneLive&&reuse&&!!$('#iphone-channels');
+  const arrows=({tr:['Önceki kanal','Sonraki kanal'],de:['Vorheriger Sender','Nächster Sender']})[lang]||['Previous channel','Next channel'];
+  const video=`<div class="player"><video id="v" controls playsinline autoplay preload="auto" x-webkit-airplay="allow"></video><div class="pmsg" id="pmsg"></div>${iPhoneLive?`<button type="button" class="iphone-zap prev" id="iphone-zap-prev" aria-label="${esc(arrows[0])}" disabled>‹</button><button type="button" class="iphone-zap next" id="iphone-zap-next" aria-label="${esc(arrows[1])}" disabled>›</button>`:''}</div>`;
+  if(!reuseVideo)shell(title,`${iPhone?IPHONE_PLAYER_STYLE:video}<div class="pbar">${vod?`<button data-p="b10">${ic('rew')}10 s</button><button data-p="f10">${ic('fwd')}10 s</button><button data-p="speed">${ic('speed')}<span id="spd">1×</span></button>`:''}
      <button data-p="aspect">${ic('aspect')}${A('pl_aspect')}</button><button data-p="audio">${ic('audio')}${A('pl_audio')}</button><button data-p="subs">${ic('subs')}${A('pl_subs')}</button>
      <button data-p="sleep">${ic('moon')}<span id="slp">${A('pl_sleep')}</span></button><button data-p="pip">${ic('pip')}${A('pip_title')}</button><button data-p="full">${ic('full')}${A('cd_fullscreen')}</button>
      <button data-p="cast">${ic('cast')}${t('cast')}</button>${it.local?'':`<button data-p="ext">${ic('ext')}${A('cd_external')}</button>`}${next?`<button data-p="next">${ic('next')}${t('nextep')}</button>`:''}</div>
     <div id="pe"></div><div id="tracks"></div>
     ${!iPhoneLive?`<div class="card"><div class="ep"><b style="flex:1;font-size:17px">${esc(title)}</b>${it.local?'':`<button class="fav ${favs[favKey(it)]?'on':''}" id="fv">${ic(favs[favKey(it)]?'star':'staro')}</button>`}</div>
     ${it.year||it.rating?`<div class="dimtxt">${esc(it.year)} ${it.rating?'· ★ '+esc(it.rating):''}</div>`:''}<div id="epg" class="dimtxt"></div></div>`:`<section class="iphone-channels"><label class="f" for="iphone-channel-folder">${esc(folderLabel)}</label><select class="in" id="iphone-channel-folder" disabled></select><div id="iphone-channels"></div><button id="iphone-channel-prev" class="btn ghost" hidden>${esc(t('back'))}</button><button id="iphone-channel-more" class="btn ghost" hidden>${esc(t('next'))}</button></section>`}`,{back:true,iphoneMedia:iPhone?video:null,pinVideo:iPhoneLive});
-  if(iPhoneLive)bindIPhoneChannels(a,it,view);
+  if(iPhoneLive&&!reuseVideo)bindIPhoneChannels(a,it,view);
+  if(reuseVideo){$('.iphone-player-head h1').textContent=title;$('#pe').replaceChildren();$('#tracks').replaceChildren()}
   const fv=$('#fv');if(fv)fv.onclick=()=>{toggleFav(it);favBtn(fv,it)};
-  const v=$('#v');stopPlayer();if(LS.get('pip',true)){v.setAttribute('autopictureinpicture','');v.autoPictureInPicture=true}addRecent(ep?{...it,ep}:it);
+  const v=$('#v');
+  if(reuseVideo){v.onplaying=v.onerror=v.onwaiting=v.onstalled=v.onended=v.onpause=null}
+  stopPlayer();
+  if(reuseVideo){v.pause();v.removeAttribute('src');v.load()}
+  if(LS.get('pip',true)){v.setAttribute('autopictureinpicture','');v.autoPictureInPicture=true}addRecent(ep?{...it,ep}:it);
   const msg=m=>{const e=$('#pmsg');if(e){e.textContent=m||'';e.style.display=m?'block':'none'}};
+  if(it.stk&&iPhone){
+    msg(t(reconnecting?'reconnect':'loading'));
+    try{const link=await stkLink(a,it);urls=link.urls;external=link.external}
+    catch(e){if(route===view){msg('');$('#pe').innerHTML=errBox(e)}return}
+    if(route!==view)return;
+  }
+  urls=urls.filter(Boolean);
+  if(!/^https?:\/\//i.test(external||''))external=urls.find(u=>/^https?:\/\//i.test(u));
+  const suppliedHttp=urls.length>0&&urls.every(u=>/^http:\/\//i.test(u));
+  urls=urls.map(u=>it.local?u:upg(u));
+  const pk=LS.get('player','builtin');
+  if(!reconnecting&&pk!=='builtin'&&EXT[pk]&&!it.local&&external)location.href=extLink(pk,external);
   const openExternalMenu=()=>{
     if(!external)return;
     const options=extList().map(k=>({label:EXT[k],fn:()=>{location.href=extLink(k,external)}}));
@@ -541,15 +569,20 @@ async function viewPlay(){
   const triedHlsFallback=new Set(),triedTsFallback=new Set();
   const start=async (url,engine='')=>{
     const current=++attempt;
+    const isCurrent=()=>route===view&&current===attempt&&v.isConnected;
     engineOverride=engine;
+    clearTimeout(startDeadline);
+    if(iPhoneLive)startDeadline=setTimeout(()=>{if(isCurrent())fail('LIVE-TIMEOUT')},12000);
     if('disableRemotePlayback' in v)v.disableRemotePlayback=engine!=='';
     if(engine){v.removeAttribute('src');v.load()}
     try{
-      await attach(v,url,!vod,code=>{if(current===attempt)fail(code||'ENGINE')},engine);
-      if(current===attempt&&v.isConnected)await v.play().catch(()=>{});
-    }catch(e){if(current===attempt&&v.isConnected)fail()}
+      await attach(v,url,!vod,code=>{if(isCurrent())fail(code||'ENGINE')},engine,isCurrent);
+      if(isCurrent())await v.play().catch(()=>{});
+    }catch(e){if(isCurrent())fail()}
   };
-  const fail=(code='')=>{if(route.item!==it||!v.isConnected)return;
+  let startDeadline;
+  const fail=(code='')=>{if(route!==view||!v.isConnected)return;
+    clearTimeout(startDeadline);
     if(code&&(!mediaCode||mediaCode==='TS'||code==='HLS-NETWORK'))mediaCode=code;
     const failed=++attempt;
     stopPlayer();
@@ -561,7 +594,7 @@ async function viewPlay(){
       return;
     }
     if(i+1<urls.length){i++;msg(t('trying'));start(urls[i]);return}
-    if(!vod&&urls.length&&retries<2){retries++;i=0;msg(t('reconnect'));setTimeout(()=>{if(failed===attempt&&v.isConnected)start(urls[0])},2500);return}
+    if(!vod&&urls.length&&retries<2){retries++;i=0;msg(t('reconnect'));setTimeout(()=>{if(route===view&&failed===attempt&&v.isConnected)start(urls[0])},2500);return}
     showError(mediaCode)};
   if(!urls.length){fail();return}
   if(location.protocol==='https:'&&urls.every(u=>/^http:/i.test(u))){showError('HTTP');return}
@@ -584,7 +617,7 @@ async function viewPlay(){
     if(!iPhoneLive||route!==view||!v.isConnected||document.hidden)return;
     if(recovery.count>=3){stopPlayer();showError('LIVE-STALL');return}
     route={...view,liveRecovery:{count:recovery.count+1}};
-    render();
+    viewPlay(true);
   };
   const watchLive=()=>{
     if(!iPhoneLive||liveWatch!==null)return;
@@ -608,7 +641,7 @@ async function viewPlay(){
     },1000);
   };
   let stallCheck;
-  v.onplaying=()=>{clearTimeout(stallCheck);stallCheck=undefined;started=true;retries=0;mediaCode='';$('#pe').replaceChildren();msg('');watchLive()};
+  v.onplaying=()=>{clearTimeout(startDeadline);clearTimeout(stallCheck);stallCheck=undefined;started=true;retries=0;mediaCode='';$('#pe').replaceChildren();msg('');watchLive()};
   v.onwaiting=()=>{
     if(!started||vod)return;
     if(!iPhone){msg('');return}
@@ -628,7 +661,7 @@ async function viewPlay(){
   v.onended=()=>{if(iPhoneLive){reopenLive();return}savePos(it,v);if(next&&LS.get('autonext',true))playQueue(q,qi+1,true)};
   if(iPhoneLive&&reconnecting)msg(t('reconnect'));
   start(urls[0]);
-  window.addEventListener('online',function on(){if(route.item!==it){window.removeEventListener('online',on);return}if(!vod&&v.isConnected){stopPlayer();start(urls[i])}});
+  window.addEventListener('online',function on(){if(route!==view){window.removeEventListener('online',on);return}if(!vod&&v.isConnected){if(iPhoneLive){if(!v.paused&&v.readyState<3)reopenLive()}else{stopPlayer();start(urls[i])}}});
   // player toolbar
   const speeds=[0.5,0.75,1,1.25,1.5,2];
   const act={b10:()=>{v.currentTime=Math.max(0,v.currentTime-10)},f10:()=>{v.currentTime=Math.min(v.duration||1e9,v.currentTime+10)},
