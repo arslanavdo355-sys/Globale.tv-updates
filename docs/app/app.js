@@ -388,6 +388,8 @@ const IPHONE_PLAYER_STYLE=`<style>
   .iphone-channels select{margin-bottom:10px}
   .iphone-zap{position:absolute;z-index:2;top:50%;transform:translateY(-50%);width:44px;height:44px;border:0;border-radius:50%;background:#0009;color:#fff;font-size:30px;line-height:1;cursor:pointer}
   .iphone-zap.prev{left:calc(8px + env(safe-area-inset-left))}.iphone-zap.next{right:calc(8px + env(safe-area-inset-right))}
+  .iphone-zap{visibility:hidden}
+  .player.show-iphone-zap .iphone-zap{visibility:visible}
   .iphone-zap:disabled,.iphone-zap[hidden]{display:none}
   .iphone-channels .row[aria-current="true"]{outline:2px solid var(--acc);outline-offset:-2px}
   .iphone-channels .list{margin-bottom:8px}
@@ -515,6 +517,17 @@ async function viewPlay(reuse=false){
   if(reuseVideo){$('.iphone-player-head h1').textContent=title;$('#pe').replaceChildren();$('#tracks').replaceChildren()}
   const fv=$('#fv');if(fv)fv.onclick=()=>{toggleFav(it);favBtn(fv,it)};
   const v=$('#v');
+  if(iPhoneLive&&!reuseVideo){
+    const player=v.parentElement;
+    let hideArrows;
+    const showArrows=()=>{
+      player.classList.add('show-iphone-zap');
+      clearTimeout(hideArrows);
+      hideArrows=setTimeout(()=>player.classList.remove('show-iphone-zap'),3000);
+    };
+    player.addEventListener('touchend',showArrows,{capture:true,passive:true});
+    player.addEventListener('click',showArrows,true);
+  }
   if(reuseVideo){v.onplaying=v.onerror=v.onwaiting=v.onstalled=v.onended=v.onpause=null}
   stopPlayer();
   if(reuseVideo){v.pause();v.removeAttribute('src');v.load()}
