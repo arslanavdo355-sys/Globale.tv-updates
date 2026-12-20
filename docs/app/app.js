@@ -353,11 +353,12 @@ const isTsAddress=url=>/\.ts(\?|$|%3F|&)|extension(=|%3D)ts/i.test(url);
 function mayUseHlsFallback(url,live){
   return isHlsAddress(url)||(live&&!isTsAddress(url)&&!/\.(mp4|m4v|mkv|mov|webm|avi|mpd)(\?|$)/i.test(url));
 }
-async function attach(v,url,live,onFatal,useHlsFallback=false){
+async function attach(v,url,live,onFatal,engineOverride=''){
   const nativeHls=!!v.canPlayType('application/vnd.apple.mpegurl');
   const isHls=isHlsAddress(url);
   const explicitTs=isTsAddress(url);
-  const isTs=!isHls&&(explicitTs||(!nativeHls&&live&&!/\.(mp4|mkv|mov|webm|avi)(\?|$)/i.test(url)));
+  const isTs=engineOverride==='ts'||(!isHls&&(explicitTs||(!nativeHls&&live&&!/\.(mp4|mkv|mov|webm|avi)(\?|$)/i.test(url))));
+  const useHlsFallback=engineOverride==='hls';
   if((isHls&&!nativeHls)||useHlsFallback){if(!window.Hls)await loadScript('hls.min.js');
     if(!v.isConnected)return;
     if(window.Hls&&Hls.isSupported()){let net=0,got=false,recovered=false;
@@ -369,12 +370,14 @@ async function attach(v,url,live,onFatal,useHlsFallback=false){
       hls.on(Hls.Events.MANIFEST_PARSED,()=>{fillTracks()});hls.on(Hls.Events.AUDIO_TRACKS_UPDATED,fillTracks);hls.on(Hls.Events.SUBTITLE_TRACKS_UPDATED,fillTracks);
       hls.loadSource(url);hls.attachMedia(v);return}
     if(useHlsFallback){onFatal('HLS-UNAVAILABLE');return}}
-  if(isTs){try{await loadScript('mpegts.js')}catch(e){}
+  if(isTs){
+    if(isAppleMobile()&&'disableRemotePlayback' in v)v.disableRemotePlayback=true;
+    try{await loadScript('mpegts.js')}catch(e){}
     if(!v.isConnected)return;
-    if(window.mpegts&&mpegts.getFeatureList().mseLivePlayback){
+    if(window.mpegts&&mpegts.getFeatureList()[live?'mseLivePlayback':'msePlayback']){
       mts=mpegts.createPlayer({type:'mpegts',isLive:live,url},{enableWorker:true,lazyLoad:false,liveBufferLatencyChasing:false,autoCleanupSourceBuffer:true});
-      mts.on(mpegts.Events.ERROR,()=>onFatal());mts.attachMediaElement(v);mts.load();return}}
-  if(explicitTs&&nativeHls){onFatal('TS');return} // No compatible MPEG-TS engine is available.
+      mts.on(mpegts.Events.ERROR,()=>onFatal('TS-PLAYBACK'));mts.attachMediaElement(v);mts.load();return}}
+  if((explicitTs&&nativeHls)||engineOverride==='ts'){onFatal('TS');return} // No compatible MPEG-TS engine is available.
   v.src=url}
 function fillTracks(){const bar=$('#tracks');if(!bar)return;bar.dataset.ready=1}
 async function viewPlay(){
@@ -433,15 +436,15 @@ async function viewPlay(){
     panel.appendChild(copy);
   };
   let i=0,retries=0,started=false,attempt=0;
-  let mediaCode='',usingHlsFallback=false;
-  const triedHlsFallback=new Set();
-  const start=async (url,useHlsFallback=false)=>{
+  let mediaCode='',engineOverride='';
+  const triedHlsFallback=new Set(),triedTsFallback=new Set();
+  const start=async (url,engine='')=>{
     const current=++attempt;
-    usingHlsFallback=useHlsFallback;
-    if('disableRemotePlayback' in v)v.disableRemotePlayback=useHlsFallback;
-    if(useHlsFallback){v.removeAttribute('src');v.load()}
+    engineOverride=engine;
+    if('disableRemotePlayback' in v)v.disableRemotePlayback=engine!=='';
+    if(engine){v.removeAttribute('src');v.load()}
     try{
-      await attach(v,url,!vod,code=>{if(current===attempt)fail(code||'ENGINE')},useHlsFallback);
+      await attach(v,url,!vod,code=>{if(current===attempt)fail(code||'ENGINE')},engine);
       if(current===attempt&&v.isConnected)await v.play().catch(()=>{});
     }catch(e){if(current===attempt&&v.isConnected)fail()}
   };
@@ -449,20 +452,27 @@ async function viewPlay(){
     if(code&&(!mediaCode||mediaCode==='TS'||code==='HLS-NETWORK'))mediaCode=code;
     const failed=++attempt;
     stopPlayer();
+    const url=urls[i];
+    if(engineOverride==='hls'&&isAppleMobile()&&window.ManagedMediaSource&&!vod&&
+       !isHlsAddress(url)&&!triedTsFallback.has(url)){
+      triedTsFallback.add(url);
+      start(url,'ts');
+      return;
+    }
     if(i+1<urls.length){i++;msg(t('trying'));start(urls[i]);return}
     if(!vod&&urls.length&&retries<2){retries++;i=0;msg(t('reconnect'));setTimeout(()=>{if(failed===attempt&&v.isConnected)start(urls[0])},2500);return}
     showError(mediaCode)};
   if(!urls.length){fail();return}
   if(location.protocol==='https:'&&urls.every(u=>/^http:/i.test(u))){showError('HTTP');return}
   v.onerror=()=>{
-    if(hls||mts||usingHlsFallback)return;
+    if(hls||mts||engineOverride)return;
     const url=urls[i],code=v.error?.code;
     if(code===4&&/^https:\/\//i.test(url)&&v.canPlayType('application/vnd.apple.mpegurl')&&
        mayUseHlsFallback(url,!vod)&&!triedHlsFallback.has(url)){
       triedHlsFallback.add(url);
       mediaCode='MEDIA-4';
       msg(t('trying'));
-      start(url,true);
+      start(url,'hls');
       return;
     }
     fail(code?'MEDIA-'+code:'');
