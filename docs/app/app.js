@@ -315,11 +315,11 @@ async function viewSearch(){
   },300)};
 }
 document.addEventListener('visibilitychange',()=>{const v=$('#v');if(document.hidden&&v&&!v.paused&&!LS.get('bgplay',true)&&!document.pictureInPictureElement)v.pause()});
-let hls=null,mts=null,sleepT=null,sleepEnd=0,posT=null,liveWatch=null;
+let hls=null,mts=null,sleepT=null,sleepEnd=0,posT=null,liveWatch=null,stopLiveFrames=null;
 const pct=(n,m)=>m?n/m:0;
 function loadScript(src){return new Promise((ok,no)=>{const old=document.querySelector('script[data-src="'+src+'"]');if(old){if(old.dataset.ok)return ok();old.addEventListener('load',ok);return}
   const s=document.createElement('script');s.src=src;s.dataset.src=src;s.onload=()=>{s.dataset.ok=1;ok()};s.onerror=no;document.head.appendChild(s)})}
-function stopPlayer(){clearInterval(posT);clearInterval(liveWatch);liveWatch=null;if(hls){hls.destroy();hls=null}if(mts){try{mts.destroy()}catch(e){}mts=null}}
+function stopPlayer(){clearInterval(posT);clearInterval(liveWatch);liveWatch=null;if(stopLiveFrames){stopLiveFrames();stopLiveFrames=null}if(hls){hls.destroy();hls=null}if(mts){try{mts.destroy()}catch(e){}mts=null}}
 /* watch history + resume positions (like the Android app) */
 const posKey=it=>((it&&it.acc)||(acc()&&acc().id)||'')+'|'+favKey(it); // per playlist, so equal ids in two playlists don't mix
 function savePos(it,v){if(!LS.get('history',true)||!v||!it||it.kind==='live'||!v.duration||!isFinite(v.duration))return;
@@ -602,6 +602,7 @@ async function viewPlay(reuse=false){
   let startDeadline;
   const fail=(code='')=>{if(route!==view||!v.isConnected)return;
     clearTimeout(startDeadline);
+    if(iPhoneLive&&started&&['MEDIA-2','HLS-NETWORK','TS-PLAYBACK'].includes(code)&&!document.hidden){reopenLive();return}
     if(code&&(!mediaCode||mediaCode==='TS'||code==='HLS-NETWORK'))mediaCode=code;
     const failed=++attempt;
     stopPlayer();
@@ -632,6 +633,7 @@ async function viewPlay(reuse=false){
   };
   const recovery=view.liveRecovery||{count:0};
   let lastTime=v.currentTime,lastAdvance=performance.now(),healthySince=null;
+  let lastFrame=null;
   const reopenLive=()=>{
     if(!iPhoneLive||route!==view||!v.isConnected||document.hidden)return;
     if(recovery.count>=3){stopPlayer();showError('LIVE-STALL');return}
@@ -643,10 +645,24 @@ async function viewPlay(reuse=false){
     lastTime=v.currentTime;
     lastAdvance=performance.now();
     healthySince=null;
+    lastFrame=null;
+    if(typeof v.requestVideoFrameCallback==='function'&&typeof v.cancelVideoFrameCallback==='function'){
+      let frameCallback;
+      const recordFrame=()=>{
+        if(route!==view||!v.isConnected)return;
+        lastFrame=performance.now();
+        frameCallback=v.requestVideoFrameCallback(recordFrame);
+      };
+      frameCallback=v.requestVideoFrameCallback(recordFrame);
+      stopLiveFrames=()=>v.cancelVideoFrameCallback(frameCallback);
+    }
     liveWatch=setInterval(()=>{
       if(route!==view||!v.isConnected){clearInterval(liveWatch);liveWatch=null;return}
       const now=performance.now();
-      if(document.hidden||v.paused||v.seeking){lastAdvance=now;healthySince=null;return}
+      if(document.hidden||v.paused||v.seeking){lastAdvance=now;if(lastFrame!==null)lastFrame=now;healthySince=null;return}
+      const pip=document.pictureInPictureElement===v||v.webkitPresentationMode==='picture-in-picture';
+      const frameStalled=!pip&&lastFrame!==null&&now-lastFrame>=5000;
+      if(frameStalled){reopenLive();return}
       if(Math.abs(v.currentTime-lastTime)>0.05){
         lastTime=v.currentTime;lastAdvance=now;
         if(healthySince===null)healthySince=now;
