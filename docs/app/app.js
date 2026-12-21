@@ -413,8 +413,8 @@ const IPHONE_PLAYER_STYLE=`<style>
       justify-content:flex-start;flex-wrap:nowrap;gap:6px;max-width:max-content;margin:0 0 0 auto;padding:0;
       visibility:hidden;pointer-events:auto}
     #app:has(.iphone-player-head .show-iphone-zap)>main>.pbar{visibility:visible}
-    #app:has(.iphone-player-head)>main>.pbar button{display:grid;place-items:center;min-width:40px;height:40px;
-      padding:0;border-radius:50%;background:#0009;color:#fff;font-size:0;gap:0}
+    #app:has(.iphone-player-head)>main>.pbar button{display:flex;align-items:center;justify-content:center;min-width:40px;height:40px;
+      padding:0 10px;border-radius:20px;background:#000b;color:#fff;font-size:12px;gap:5px}
     #app:has(.iphone-player-head)>main>.pbar .iphone-landscape-play{display:grid!important}
     #app:has(.iphone-player-head)>main>.pbar .ico{width:20px;height:20px;color:#fff}
 
@@ -440,7 +440,7 @@ async function bindIPhoneChannels(a,it,view){
   const left=$('#iphone-zap-prev'),right=$('#iphone-zap-next');
   const changeChannel=item=>{
     if(!item||item.id===route.item.id||needPin(cats.find(x=>x.id===item.cat)?.name||''))return;
-    route={...route,item,liveCat:cat,liveRecovery:undefined,livePlayback:undefined};
+    route={...route,item,liveCat:cat,liveRecovery:undefined,livePlayback:undefined,liveStall:undefined};
     const index=items.indexOf(item);
     if(index<offset||index>=offset+pageSize)offset=Math.floor(index/pageSize)*pageSize;
     renderPage();
@@ -571,9 +571,11 @@ async function viewPlay(reuse=false){
   urls=urls.map(u=>it.local?u:upg(u));
   const variants=urls.map((_,index)=>index);
   const preferred=iPhoneLive&&reconnecting?view.livePlayback:null;
-  if(preferred&&variants.includes(preferred.index)){
-    urls.unshift(...urls.splice(preferred.index,1));
-    variants.unshift(...variants.splice(preferred.index,1));
+  if(preferred&&urls.length>1&&variants.includes(preferred.index)){
+    const url=urls.splice(preferred.index,1)[0];
+    const index=variants.splice(preferred.index,1)[0];
+    if(view.liveStall?.count>=2){urls.push(url);variants.push(index)}
+    else{urls.unshift(url);variants.unshift(index)}
   }
   const pk=LS.get('player','builtin');
   if(!reconnecting&&pk!=='builtin'&&EXT[pk]&&!it.local&&external)location.href=extLink(pk,external);
@@ -663,7 +665,11 @@ async function viewPlay(reuse=false){
   const reopenLive=()=>{
     if(!iPhoneLive||route!==view||!v.isConnected||document.hidden)return;
     if(recovery.count>=3){stopPlayer();showError('LIVE-STALL');return}
-    route={...view,liveRecovery:{count:recovery.count+1}};
+    const now=Date.now();
+    const variant=view.livePlayback?.index;
+    const previous=view.liveStall;
+    const repeated=previous&&previous.variant===variant&&now-previous.at<10*60*1000;
+    route={...view,liveRecovery:{count:recovery.count+1},liveStall:{variant,at:now,count:repeated?previous.count+1:1}};
     viewPlay(true);
   };
   const watchLive=()=>{
@@ -723,7 +729,7 @@ async function viewPlay(reuse=false){
   posT=setInterval(()=>savePos(it,v),5000);v.onpause=()=>savePos(it,v);
   v.onended=()=>{if(iPhoneLive){reopenLive();return}savePos(it,v);if(next&&LS.get('autonext',true))playQueue(q,qi+1,true)};
   if(iPhoneLive&&reconnecting)msg(t('reconnect'));
-  start(urls[0],preferred?.index===variants[0]?preferred.engine:'');
+  start(urls[0],preferred&&preferred.index===variants[0]?preferred.engine:'');
   window.addEventListener('online',function on(){if(route!==view){window.removeEventListener('online',on);return}if(!vod&&v.isConnected){if(iPhoneLive){if(!v.paused&&v.readyState<3)reopenLive()}else{stopPlayer();start(urls[i])}}});
   // player toolbar
   const speeds=[0.5,0.75,1,1.25,1.5,2];
