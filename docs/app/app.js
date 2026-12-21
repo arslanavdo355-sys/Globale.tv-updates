@@ -388,6 +388,7 @@ const IPHONE_PLAYER_STYLE=`<style>
   .iphone-channels select{margin-bottom:10px}
   .iphone-zap{position:absolute;z-index:2;top:50%;transform:translateY(-50%);width:44px;height:44px;border:0;border-radius:50%;background:#0009;color:#fff;font-size:30px;line-height:1;cursor:pointer}
   .iphone-zap.prev{left:calc(8px + env(safe-area-inset-left))}.iphone-zap.next{right:calc(8px + env(safe-area-inset-right))}
+  .iphone-landscape-play{display:none!important}
   .iphone-zap{visibility:hidden}
   .player.show-iphone-zap .iphone-zap{visibility:visible}
   .iphone-zap:disabled,.iphone-zap[hidden]{display:none}
@@ -401,10 +402,22 @@ const IPHONE_PLAYER_STYLE=`<style>
     .iphone-player-head .top{position:absolute;inset:0 auto auto 0;background:transparent;
       padding:calc(env(safe-area-inset-top) + 6px) 8px 0 calc(env(safe-area-inset-left) + 8px)}
     .iphone-player-head .top h1,.iphone-player-head .top .sp{display:none}
-    .iphone-player-head .top button{background:#0008;color:#fff}
+    .iphone-player-head .top button{background:#0009;color:#fff;visibility:hidden}
+    .iphone-player-head:has(.show-iphone-zap) .top button{visibility:visible}
     .iphone-player-head .player,.iphone-player-head .player video{width:100%;height:100%;max-height:none;aspect-ratio:auto}
     .iphone-player-head .player video{object-fit:cover!important}
-    #app:has(.iphone-player-head)>main{display:none}
+    #app:has(.iphone-player-head)>main{position:fixed;inset:0;z-index:11;margin:0;padding:0;max-width:none;pointer-events:none}
+    #app:has(.iphone-player-head)>main>:not(.pbar){display:none}
+    #app:has(.iphone-player-head)>main>.pbar{position:absolute;top:calc(env(safe-area-inset-top) + 6px);
+      left:calc(env(safe-area-inset-left) + 62px);right:calc(env(safe-area-inset-right) + 8px);
+      justify-content:flex-start;flex-wrap:nowrap;gap:6px;max-width:max-content;margin:0 0 0 auto;padding:0;
+      visibility:hidden;pointer-events:auto}
+    #app:has(.iphone-player-head .show-iphone-zap)>main>.pbar{visibility:visible}
+    #app:has(.iphone-player-head)>main>.pbar button{display:grid;place-items:center;min-width:40px;height:40px;
+      padding:0;border-radius:50%;background:#0009;color:#fff;font-size:0;gap:0}
+    #app:has(.iphone-player-head)>main>.pbar .iphone-landscape-play{display:grid!important}
+    #app:has(.iphone-player-head)>main>.pbar .ico{width:20px;height:20px;color:#fff}
+
   }
 </style>`;
 const iPhoneFolderLabel={tr:'Kanal klasörü',de:'Senderordner',en:'Channel folder'};
@@ -506,7 +519,7 @@ async function viewPlay(reuse=false){
   const reuseVideo=iPhoneLive&&reuse&&!!$('#iphone-channels');
   const arrows=({tr:['Önceki kanal','Sonraki kanal'],de:['Vorheriger Sender','Nächster Sender']})[lang]||['Previous channel','Next channel'];
   const video=`<div class="player"><video id="v" controls playsinline autoplay preload="auto" x-webkit-airplay="allow"></video><div class="pmsg" id="pmsg"></div>${iPhoneLive?`<button type="button" class="iphone-zap prev" id="iphone-zap-prev" aria-label="${esc(arrows[0])}" disabled>‹</button><button type="button" class="iphone-zap next" id="iphone-zap-next" aria-label="${esc(arrows[1])}" disabled>›</button>`:''}</div>`;
-  if(!reuseVideo)shell(title,`${iPhone?IPHONE_PLAYER_STYLE:video}<div class="pbar">${vod?`<button data-p="b10">${ic('rew')}10 s</button><button data-p="f10">${ic('fwd')}10 s</button><button data-p="speed">${ic('speed')}<span id="spd">1×</span></button>`:''}
+  if(!reuseVideo)shell(title,`${iPhone?IPHONE_PLAYER_STYLE:video}<div class="pbar">${iPhone?`<button type="button" class="iphone-landscape-play" id="iphone-landscape-play" aria-label="${esc(t('play'))}">${ic('play')}</button>`:''}${vod?`<button data-p="b10">${ic('rew')}10 s</button><button data-p="f10">${ic('fwd')}10 s</button><button data-p="speed">${ic('speed')}<span id="spd">1×</span></button>`:''}
      <button data-p="aspect">${ic('aspect')}${A('pl_aspect')}</button><button data-p="audio">${ic('audio')}${A('pl_audio')}</button><button data-p="subs">${ic('subs')}${A('pl_subs')}</button>
      <button data-p="sleep">${ic('moon')}<span id="slp">${A('pl_sleep')}</span></button><button data-p="pip">${ic('pip')}${A('pip_title')}</button><button data-p="full">${ic('full')}${A('cd_fullscreen')}</button>
      <button data-p="cast">${ic('cast')}${t('cast')}</button>${it.local?'':`<button data-p="ext">${ic('ext')}${A('cd_external')}</button>`}${next?`<button data-p="next">${ic('next')}${t('nextep')}</button>`:''}</div>
@@ -517,8 +530,10 @@ async function viewPlay(reuse=false){
   if(reuseVideo){$('.iphone-player-head h1').textContent=title;$('#pe').replaceChildren();$('#tracks').replaceChildren()}
   const fv=$('#fv');if(fv)fv.onclick=()=>{toggleFav(it);favBtn(fv,it)};
   const v=$('#v');
-  if(iPhoneLive&&!reuseVideo){
+  if(iPhone&&!reuseVideo){
     const player=v.parentElement;
+    const toolbar=$('.pbar');
+    const playButton=$('#iphone-landscape-play');
     let hideArrows;
     const showArrows=()=>{
       player.classList.add('show-iphone-zap');
@@ -527,6 +542,17 @@ async function viewPlay(reuse=false){
     };
     player.addEventListener('touchend',showArrows,{capture:true,passive:true});
     player.addEventListener('click',showArrows,true);
+    toolbar.addEventListener('click',showArrows,true);
+    toolbar.querySelectorAll('button[data-p]').forEach(button=>button.setAttribute('aria-label',button.textContent.trim()));
+    const syncPlayButton=()=>{
+      playButton.setAttribute('aria-label',v.paused?t('play'):({tr:'Duraklat',de:'Pause'})[lang]||'Pause');
+      playButton.innerHTML=v.paused?ic('play'):'<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg>';
+    };
+    playButton.onclick=()=>{if(v.paused)v.play().catch(()=>{});else v.pause()};
+    v.addEventListener('play',syncPlayButton);
+    v.addEventListener('pause',syncPlayButton);
+    v.addEventListener('ended',syncPlayButton);
+    syncPlayButton();
   }
   if(reuseVideo){v.onplaying=v.onerror=v.onwaiting=v.onstalled=v.onended=v.onpause=null}
   stopPlayer();
