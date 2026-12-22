@@ -405,7 +405,7 @@ const IPHONE_PLAYER_STYLE=`<style>
     .iphone-player-head .top button{background:#0009;color:#fff;visibility:hidden}
     .iphone-player-head:has(.show-iphone-zap) .top button{visibility:visible}
     .iphone-player-head .player,.iphone-player-head .player video{width:100%;height:100%;max-height:none;aspect-ratio:auto}
-    .iphone-player-head .player video{object-fit:cover!important}
+    .iphone-player-head .player video{box-sizing:border-box;padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right);object-fit:cover!important}
     #app:has(.iphone-player-head)>main{position:fixed;inset:0;z-index:11;margin:0;padding:0;max-width:none;pointer-events:none}
     #app:has(.iphone-player-head)>main>:not(.pbar){display:none}
     #app:has(.iphone-player-head)>main>.pbar{position:absolute;top:calc(env(safe-area-inset-top) + 6px);
@@ -676,7 +676,7 @@ async function viewPlay(reuse=false){
     fail(code?'MEDIA-'+code:'');
   };
   let lastTime=v.currentTime,lastAdvance=performance.now(),healthySince=null;
-  let lastFrame=null;
+  let lastFrame=null,seekingSince=null;
   const reopenLive=()=>{
     if(!iPhoneLive||route!==view||!v.isConnected||document.hidden)return;
     const now=Date.now();
@@ -691,6 +691,7 @@ async function viewPlay(reuse=false){
     lastAdvance=performance.now();
     healthySince=null;
     lastFrame=null;
+    seekingSince=null;
     if(typeof v.requestVideoFrameCallback==='function'&&typeof v.cancelVideoFrameCallback==='function'){
       let frameCallback;
       const recordFrame=()=>{
@@ -704,9 +705,15 @@ async function viewPlay(reuse=false){
     liveWatch=setInterval(()=>{
       if(route!==view||!v.isConnected){clearInterval(liveWatch);liveWatch=null;return}
       const now=performance.now();
-      if(document.hidden||v.paused||v.seeking){lastAdvance=now;if(lastFrame!==null)lastFrame=now;healthySince=null;return}
+      if(document.hidden||v.paused){lastAdvance=now;if(lastFrame!==null)lastFrame=now;healthySince=null;seekingSince=null;return}
+      if(v.seeking){
+        if(seekingSince===null)seekingSince=now;
+        if(now-seekingSince>=3000)reopenLive();
+        return;
+      }
+      if(seekingSince!==null){lastAdvance=now;if(lastFrame!==null)lastFrame=now;seekingSince=null}
       const pip=document.pictureInPictureElement===v||v.webkitPresentationMode==='picture-in-picture';
-      const frameStalled=!pip&&lastFrame!==null&&now-lastFrame>=5000;
+      const frameStalled=!pip&&lastFrame!==null&&now-lastFrame>=4000;
       if(frameStalled){reopenLive();return}
       if(Math.abs(v.currentTime-lastTime)>0.05){
         lastTime=v.currentTime;lastAdvance=now;
@@ -716,7 +723,7 @@ async function viewPlay(reuse=false){
       }
       const stalledFor=now-lastAdvance;
       if(stalledFor>=2000)healthySince=null;
-      if(stalledFor>=5000)reopenLive();
+      if(stalledFor>=(v.readyState<3?3000:5000))reopenLive();
       else if(stalledFor>=1000&&v.readyState<3)msg(t('reconnect'));
     },1000);
   };
