@@ -386,6 +386,8 @@ const IPHONE_PLAYER_STYLE=`<style>
   .iphone-player-head .player{margin:0 0 12px;border-radius:0}
   .iphone-player-head .player video{max-height:42vh}
   .iphone-channels select{margin-bottom:10px}
+  .iphone-switch-frame{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;object-fit:contain;background:#000}
+  .iphone-switch-frame[hidden]{display:none}
   .iphone-zap{position:absolute;z-index:2;top:50%;transform:translateY(-50%);width:44px;height:44px;border:0;border-radius:50%;background:#0009;color:#fff;font-size:30px;line-height:1;cursor:pointer}
   .iphone-zap.prev{left:calc(8px + env(safe-area-inset-left))}.iphone-zap.next{right:calc(8px + env(safe-area-inset-right))}
   .iphone-landscape-play{display:none!important}
@@ -405,7 +407,7 @@ const IPHONE_PLAYER_STYLE=`<style>
     .iphone-player-head .top button{background:#0009;color:#fff;visibility:hidden}
     .iphone-player-head:has(.show-iphone-zap) .top button{visibility:visible}
     .iphone-player-head .player,.iphone-player-head .player video{width:100%;height:100%;max-height:none;aspect-ratio:auto}
-    .iphone-player-head .player video{box-sizing:border-box;padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right);object-fit:cover!important}
+    .iphone-player-head .player video,.iphone-switch-frame{box-sizing:border-box;padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right);object-fit:cover!important}
     #app:has(.iphone-player-head)>main{position:fixed;inset:0;z-index:11;margin:0;padding:0;max-width:none;pointer-events:none}
     #app:has(.iphone-player-head)>main>:not(.pbar){display:none}
     #app:has(.iphone-player-head)>main>.pbar{position:absolute;top:calc(env(safe-area-inset-top) + 6px);
@@ -518,7 +520,7 @@ async function viewPlay(reuse=false){
   const iPhoneLive=iPhone&&!vod&&!it.local;
   const reuseVideo=iPhoneLive&&reuse&&!!$('#iphone-channels');
   const arrows=({tr:['Önceki kanal','Sonraki kanal'],de:['Vorheriger Sender','Nächster Sender']})[lang]||['Previous channel','Next channel'];
-  const video=`<div class="player"><video id="v" controls playsinline autoplay preload="auto" x-webkit-airplay="allow"></video><div class="pmsg" id="pmsg"></div>${iPhoneLive?`<button type="button" class="iphone-zap prev" id="iphone-zap-prev" aria-label="${esc(arrows[0])}" disabled>‹</button><button type="button" class="iphone-zap next" id="iphone-zap-next" aria-label="${esc(arrows[1])}" disabled>›</button>`:''}</div>`;
+  const video=`<div class="player"><video id="v" controls playsinline autoplay preload="auto" x-webkit-airplay="allow"></video>${iPhoneLive?'<canvas class="iphone-switch-frame" id="iphone-switch-frame" aria-hidden="true" hidden></canvas>':''}<div class="pmsg" id="pmsg"></div>${iPhoneLive?`<button type="button" class="iphone-zap prev" id="iphone-zap-prev" aria-label="${esc(arrows[0])}" disabled>‹</button><button type="button" class="iphone-zap next" id="iphone-zap-next" aria-label="${esc(arrows[1])}" disabled>›</button>`:''}</div>`;
   if(!reuseVideo)shell(title,`${iPhone?IPHONE_PLAYER_STYLE:video}<div class="pbar">${iPhone?`<button type="button" class="iphone-landscape-play" id="iphone-landscape-play" aria-label="${esc(t('play'))}">${ic('play')}</button>`:''}${vod?`<button data-p="b10">${ic('rew')}10 s</button><button data-p="f10">${ic('fwd')}10 s</button><button data-p="speed">${ic('speed')}<span id="spd">1×</span></button>`:''}
      <button data-p="aspect">${ic('aspect')}${A('pl_aspect')}</button><button data-p="audio">${ic('audio')}${A('pl_audio')}</button><button data-p="subs">${ic('subs')}${A('pl_subs')}</button>
      <button data-p="sleep">${ic('moon')}<span id="slp">${A('pl_sleep')}</span></button><button data-p="pip">${ic('pip')}${A('pip_title')}</button><button data-p="full">${ic('full')}${A('cd_fullscreen')}</button>
@@ -530,6 +532,17 @@ async function viewPlay(reuse=false){
   if(reuseVideo){$('.iphone-player-head h1').textContent=title;$('#pe').replaceChildren();$('#tracks').replaceChildren()}
   const fv=$('#fv');if(fv)fv.onclick=()=>{toggleFav(it);favBtn(fv,it)};
   const v=$('#v');
+  const switchFrame=iPhoneLive?$('#iphone-switch-frame'):null;
+  if(reuseVideo&&!reconnecting&&switchFrame&&v.readyState>=2&&v.videoWidth&&v.videoHeight){
+    const scale=Math.min(1,960/Math.max(v.videoWidth,v.videoHeight));
+    try{
+      switchFrame.width=Math.max(1,Math.round(v.videoWidth*scale));
+      switchFrame.height=Math.max(1,Math.round(v.videoHeight*scale));
+      switchFrame.getContext('2d').drawImage(v,0,0,switchFrame.width,switchFrame.height);
+      switchFrame.style.objectFit=v.style.objectFit||'contain';
+      switchFrame.hidden=false;
+    }catch(e){switchFrame.hidden=true}
+  }
   if(iPhone&&!reuseVideo){
     const player=v.parentElement;
     const toolbar=$('.pbar');
@@ -575,9 +588,9 @@ async function viewPlay(reuse=false){
     reconnectTimer=setTimeout(reconnect,delay);
   };
   if(it.stk&&iPhone){
-    msg(t(reconnecting?'reconnect':'loading'));
+    if(reconnecting||!switchFrame||switchFrame.hidden)msg(t(reconnecting?'reconnect':'loading'));
     try{const link=await stkLink(a,it);urls=link.urls;external=link.external}
-    catch(e){if(route===view){if(iPhoneLive&&reconnecting)queueLiveRestart();else{msg('');$('#pe').innerHTML=errBox(e)}}return}
+    catch(e){if(route===view){if(iPhoneLive&&reconnecting)queueLiveRestart();else{if(switchFrame)switchFrame.hidden=true;msg('');$('#pe').innerHTML=errBox(e)}}return}
     if(route!==view)return;
   }
   urls=urls.filter(Boolean);
@@ -602,6 +615,7 @@ async function viewPlay(reuse=false){
     sheet(t('extp'),options);
   };
   const showError=code=>{
+    if(switchFrame)switchFrame.hidden=true;
     const panel=$('#pe');
     msg('');
     const reason=location.protocol==='https:'&&suppliedHttp?'errmixed':'errplay';
@@ -729,6 +743,11 @@ async function viewPlay(reuse=false){
   };
   let stallCheck,qualityCap,lastGapJump=-Infinity;
   v.onplaying=()=>{clearTimeout(reconnectTimer);reconnectTimer=undefined;clearTimeout(startDeadline);clearTimeout(stallCheck);stallCheck=undefined;started=true;retries=0;mediaCode='';
+    if(switchFrame&&!switchFrame.hidden){
+      const clearSwitchFrame=()=>{if(route===view)switchFrame.hidden=true};
+      if(typeof v.requestVideoFrameCallback==='function')v.requestVideoFrameCallback(clearSwitchFrame);
+      setTimeout(clearSwitchFrame,1000);
+    }
     if(iPhoneLive)view.livePlayback={index:variants[i],engine:engineOverride};
     $('#pe').replaceChildren();msg('');watchLive()};
   v.onwaiting=()=>{
