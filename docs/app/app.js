@@ -720,7 +720,7 @@ async function viewPlay(reuse=false){
       else if(stalledFor>=1000&&v.readyState<3)msg(t('reconnect'));
     },1000);
   };
-  let stallCheck;
+  let stallCheck,qualityCap,lastGapJump=-Infinity;
   v.onplaying=()=>{clearTimeout(reconnectTimer);reconnectTimer=undefined;clearTimeout(startDeadline);clearTimeout(stallCheck);stallCheck=undefined;started=true;retries=0;mediaCode='';
     if(iPhoneLive)view.livePlayback={index:variants[i],engine:engineOverride};
     $('#pe').replaceChildren();msg('');watchLive()};
@@ -732,6 +732,31 @@ async function viewPlay(reuse=false){
       stallCheck=undefined;
       if(route!==view||!v.isConnected||v.paused)return;
       if(v.readyState>=3){v.play().catch(()=>{});return}
+      if(iPhoneLive&&!v.seeking){
+        const now=performance.now();
+        if(now-lastGapJump>5000){
+          for(let index=0;index<v.buffered.length;index++){
+            const start=v.buffered.start(index),end=v.buffered.end(index);
+            const gap=start-v.currentTime;
+            if(gap>0&&gap<=0.75&&end-start>=0.25){
+              v.currentTime=start+0.05;
+              lastGapJump=now;
+              return;
+            }
+          }
+        }
+        const engine=hls;
+        if(engine&&engine.autoLevelEnabled&&engine.currentLevel>0&&
+           (!qualityCap||qualityCap.engine!==engine)){
+          const previous=engine.autoLevelCapping;
+          engine.autoLevelCapping=previous<0?engine.currentLevel-1:Math.min(previous,engine.currentLevel-1);
+          const cap=qualityCap={engine,previous};
+          setTimeout(()=>{
+            if(hls===engine&&qualityCap===cap)engine.autoLevelCapping=cap.previous;
+            if(qualityCap===cap)qualityCap=undefined;
+          },45000);
+        }
+      }
       if(v.seekable.length&&v.currentTime<v.seekable.start(0))v.currentTime=v.seekable.start(0);
       if(!v.seeking)msg(t('reconnect'));
     },1000);
