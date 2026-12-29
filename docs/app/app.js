@@ -365,7 +365,7 @@ async function attach(v,url,live,onFatal,engineOverride='',isCurrent=()=>v.isCon
   if((isHls&&!nativeHls)||useHlsFallback){if(!window.Hls)await loadScript('hls.min.js');
     if(!isCurrent())return;
     if(window.Hls&&Hls.isSupported()){let net=0,got=false,recovered=false;
-      const engine=hls=new Hls({enableWorker:true,lowLatencyMode:false,capLevelToPlayerSize:/iPhone|iPod/i.test(navigator.userAgent),maxBufferLength:60,backBufferLength:30,liveSyncDurationCount:live?5:3,manifestLoadingMaxRetry:4,levelLoadingMaxRetry:4,fragLoadingMaxRetry:6});
+      const engine=hls=new Hls({enableWorker:true,lowLatencyMode:false,capLevelToPlayerSize:/iPhone|iPod/i.test(navigator.userAgent),maxBufferLength:60,backBufferLength:30,liveSyncDurationCount:3,manifestLoadingMaxRetry:4,levelLoadingMaxRetry:4,fragLoadingMaxRetry:6});
       hls.on(Hls.Events.ERROR,(e,d)=>{if(!d.fatal)return;
         if(d.type===Hls.ErrorTypes.MEDIA_ERROR&&!recovered){recovered=true;engine.recoverMediaError();return}
         if(d.type===Hls.ErrorTypes.NETWORK_ERROR&&got&&++net<=3){setTimeout(()=>{if(hls===engine)engine.startLoad()},1500*net);return}onFatal(d.type===Hls.ErrorTypes.NETWORK_ERROR?'HLS-NETWORK':'HLS-MEDIA')});
@@ -758,7 +758,13 @@ async function viewPlay(reuse=false){
     },1000);
   };
   let stallCheck,qualityCap,lastGapJump=-Infinity;
-  v.onplaying=()=>{clearTimeout(quietTimer);quietTries=0;clearTimeout(reconnectTimer);reconnectTimer=undefined;clearTimeout(startDeadline);clearTimeout(stallCheck);stallCheck=undefined;started=true;retries=0;mediaCode='';
+  // Stalker portals expect the box to check in while it plays (MAG "watchdog"); without it many cut the stream after ~2 minutes
+  let stbTimer;
+  const stbAlive=()=>{
+    if(route!==view||!v.isConnected){clearInterval(stbTimer);return}
+    if(a.token)stkCall(a,'type=watchdog&action=get_events&cur_play_type='+(vod?2:1)+'&event_active_id=0&init=0').catch(()=>{});
+  };
+  v.onplaying=()=>{if(it.stk&&!stbTimer){stbTimer=setInterval(stbAlive,60000);stbAlive()}clearTimeout(quietTimer);quietTries=0;clearTimeout(reconnectTimer);reconnectTimer=undefined;clearTimeout(startDeadline);clearTimeout(stallCheck);stallCheck=undefined;started=true;retries=0;mediaCode='';
     if(switchFrame&&!switchFrame.hidden){
       const clearSwitchFrame=()=>{if(route===view)switchFrame.hidden=true};
       if(typeof v.requestVideoFrameCallback==='function')v.requestVideoFrameCallback(clearSwitchFrame);
