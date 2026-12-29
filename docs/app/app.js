@@ -593,7 +593,7 @@ async function viewPlay(reuse=false){
   if(it.stk&&iPhone){
     if(reconnecting||!switchFrame||switchFrame.hidden)msg(t(reconnecting?'reconnect':'loading'));
     try{const link=await stkLink(a,it);urls=link.urls;external=link.external}
-    catch(e){if(route===view){if(iPhoneLive&&reconnecting)queueLiveRestart();else{if(switchFrame)switchFrame.hidden=true;msg('');$('#pe').innerHTML=errBox(e)}}return}
+    catch(e){if(route===view){if(iPhoneLive)queueLiveRestart();else{if(switchFrame)switchFrame.hidden=true;msg('');$('#pe').innerHTML=errBox(e)}}return}
     if(route!==view)return;
   }
   urls=urls.filter(Boolean);
@@ -617,31 +617,24 @@ async function viewPlay(reuse=false){
     if(isAppleMobile())options.push({label:'VLC · App Store',fn:()=>window.open('https://apps.apple.com/app/vlc-media-player/id650377962','_blank','noopener')});
     sheet(t('extp'),options);
   };
+  // no error box under the player: keep the picture area calm and retry in the background
+  let quietTimer,quietTries=0;
   const showError=code=>{
     if(switchFrame)switchFrame.hidden=true;
-    const panel=$('#pe');
-    msg('');
-    const reason=location.protocol==='https:'&&suppliedHttp?'errmixed':'errplay';
-    panel.innerHTML=`<div class="err">${esc(t(reason))}${code?' ('+esc(code)+')':''}</div>`;
-    if(it.local||!external)return;
-    const button=document.createElement('button');
-    button.type='button';
-    button.className='btn';
-    button.textContent=({tr:'VLC ile aç',de:'In VLC öffnen'})[lang]||'Open in VLC';
-    button.onclick=()=>{location.href=extLink('vlc',external)};
-    panel.appendChild(button);
-    const players=document.createElement('button');
-    players.type='button';
-    players.className='btn';
-    players.textContent=({tr:'Başka oynatıcı seç',de:'Anderen Player wählen'})[lang]||'Choose another player';
-    players.onclick=openExternalMenu;
-    panel.appendChild(players);
-    const copy=document.createElement('button');
-    copy.type='button';
-    copy.className='btn';
-    copy.textContent=({tr:'Yayın adresini kopyala',de:'Stream-Adresse kopieren'})[lang]||'Copy stream URL';
-    copy.onclick=()=>copyText(external);
-    panel.appendChild(copy);
+    $('#pe').replaceChildren();
+    const offline=({tr:'Kanal şu an yanıt vermiyor, tekrar deneniyor…',de:'Sender antwortet nicht, neuer Versuch…'})[lang]||'No answer from the stream, retrying…';
+    msg(quietTries<2?t('reconnect'):offline);
+    if(!urls.length)return;
+    clearTimeout(quietTimer);
+    const again=async()=>{
+      if(route!==view||!v.isConnected)return;
+      if(document.hidden||navigator.onLine===false){quietTimer=setTimeout(again,10000);return}
+      if(it.stk){try{a.token='';const link=await stkLink(a,it);const list=link.urls.filter(Boolean).map(upg);if(list.length)urls=list}catch(e){}}
+      if(route!==view||!v.isConnected)return;
+      i=0;retries=0;mediaCode='';triedHlsFallback.clear();triedTsFallback.clear();
+      start(urls[0]);
+    };
+    quietTimer=setTimeout(again,Math.min(30000,5000*++quietTries));
   };
   let i=0,retries=0,started=false,attempt=0;
   let mediaCode='',engineOverride='';
@@ -765,7 +758,7 @@ async function viewPlay(reuse=false){
     },1000);
   };
   let stallCheck,qualityCap,lastGapJump=-Infinity;
-  v.onplaying=()=>{clearTimeout(reconnectTimer);reconnectTimer=undefined;clearTimeout(startDeadline);clearTimeout(stallCheck);stallCheck=undefined;started=true;retries=0;mediaCode='';
+  v.onplaying=()=>{clearTimeout(quietTimer);quietTries=0;clearTimeout(reconnectTimer);reconnectTimer=undefined;clearTimeout(startDeadline);clearTimeout(stallCheck);stallCheck=undefined;started=true;retries=0;mediaCode='';
     if(switchFrame&&!switchFrame.hidden){
       const clearSwitchFrame=()=>{if(route===view)switchFrame.hidden=true};
       if(typeof v.requestVideoFrameCallback==='function')v.requestVideoFrameCallback(clearSwitchFrame);
