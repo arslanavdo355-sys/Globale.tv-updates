@@ -344,11 +344,13 @@ function vlcLink(u){const ua=navigator.userAgent;
   if(/Android/i.test(ua))return 'intent:'+u+'#Intent;package=org.videolan.vlc;type=video/*;end';
   return 'vlc://'+u}
 // list of addresses to try, best first (Android app: "Trying another connection method…")
-function candidates(it,ep){const a=acc();if(it.url){const u=it.url;const l=[u];if(it.kind==='live'&&/\.ts(\?|$)/i.test(u))l.unshift(u.replace(/\.ts(\?|$)/i,'.m3u8$1'));return l}
+// Xtream panels often serve the same movie as HLS or MP4 when the file itself (mkv, avi) cannot be played
+const vodAlternatives=u=>/\/(movie|series)\/[^?]*\.(mkv|avi|mp4|mov|ts)(\?|$)/i.test(u)?[...new Set([u,u.replace(/\.(mkv|avi|mp4|mov|ts)(\?|$)/i,'.m3u8$2'),u.replace(/\.(mkv|avi|mp4|mov|ts)(\?|$)/i,'.mp4$2')])]:[u];
+function candidates(it,ep){const a=acc();if(it.url){const u=it.url;const l=it.kind==='live'?[u]:vodAlternatives(u);if(it.kind==='live'&&/\.ts(\?|$)/i.test(u))l.unshift(u.replace(/\.ts(\?|$)/i,'.m3u8$1'));return l}
   if(a.type!=='xtream')return [];
   if(it.kind==='live')return [`${a.base}/live/${a.user}/${a.pass}/${it.id}.m3u8`,`${a.base}/live/${a.user}/${a.pass}/${it.id}.ts`,`${a.base}/${a.user}/${a.pass}/${it.id}`];
-  if(it.kind==='movie')return [`${a.base}/movie/${a.user}/${a.pass}/${it.id}.${it.ext||'mp4'}`];
-  if(ep)return [`${a.base}/series/${a.user}/${a.pass}/${ep.id}.${ep.container_extension||'mp4'}`];return []}
+  if(it.kind==='movie')return vodAlternatives(`${a.base}/movie/${a.user}/${a.pass}/${it.id}.${it.ext||'mp4'}`);
+  if(ep)return vodAlternatives(`${a.base}/series/${a.user}/${a.pass}/${ep.id}.${ep.container_extension||'mp4'}`);return []}
 const isHlsAddress=url=>/\.m3u8|extension(=|%3D)m3u8|mpegurl/i.test(url);
 const isTsAddress=url=>/\.ts(\?|$|%3F|&)|extension(=|%3D)ts/i.test(url);
 function mayUseHlsFallback(url,live){
@@ -509,7 +511,8 @@ async function bindIPhoneChannels(a,it,view){
 async function viewPlay(reuse=false){
   const view=route;
   const it=view.item,ep=view.ep,a=acc();const title=ep?ep.title:it.name;
-  const iPhone=/iPhone|iPod/i.test(navigator.userAgent);
+  // phones and tablets: player on top, channel list below (not on TV browsers)
+  const iPhone=/iPhone|iPod/i.test(navigator.userAgent)||(/Android/i.test(navigator.userAgent)&&!/\bTV\b|SmartTV|BRAVIA|AFT[A-Z]/i.test(navigator.userAgent));
   const folderLabel=iPhoneFolderLabel[lang]||iPhoneFolderLabel.en;
   const reconnecting=view.liveRecovery?.count>0;
   let urls=it.local?[it.url]:candidates(it,ep);
@@ -657,8 +660,28 @@ async function viewPlay(reuse=false){
     }catch(e){if(isCurrent())fail()}
   };
   let startDeadline;
+  // movies/series: reconnect by itself and continue at the same position
+  let vodPos=0,vodTries=0,vodStall,vodBusy=false;
+  const recoverVod=()=>{
+    if(!vod||it.local||!started||vodBusy||vodTries>=5||route!==view||!v.isConnected)return false;
+    vodBusy=true;vodTries++;
+    const at=vodPos;
+    ++attempt;clearTimeout(startDeadline);clearTimeout(vodStall);stopPlayer();msg(t('reconnect'));
+    setTimeout(async()=>{
+      if(it.stk){try{a.token='';const link=await stkLink(a,it);const list=link.urls.filter(Boolean).map(upg);if(list.length){urls=list;i=Math.min(i,list.length-1)}}catch(e){}}
+      if(route!==view||!v.isConnected)return;
+      v.addEventListener('loadedmetadata',()=>{if(route===view&&at>1)try{v.currentTime=at}catch(e){}},{once:true});
+      posT=setInterval(()=>savePos(it,v),5000);
+      vodBusy=false;
+      start(urls[i],engineOverride);
+    },1500*vodTries);
+    return true;
+  };
+  if(vod)v.ontimeupdate=()=>{if(!vodBusy&&!v.seeking&&v.currentTime>1){if(v.currentTime>vodPos+30)vodTries=0;if(v.currentTime>vodPos||vodPos-v.currentTime>5)vodPos=v.currentTime}};
+  else v.ontimeupdate=null;
   const fail=(code='')=>{if(route!==view||!v.isConnected)return;
     clearTimeout(startDeadline);
+    if(recoverVod())return;
     if(iPhoneLive&&started&&['MEDIA-2','HLS-NETWORK','TS-PLAYBACK'].includes(code)&&!document.hidden){reopenLive();return}
     if(code&&(!mediaCode||mediaCode==='TS'||code==='HLS-NETWORK'))mediaCode=code;
     const failed=++attempt;
@@ -751,7 +774,8 @@ async function viewPlay(reuse=false){
     if(iPhoneLive)view.livePlayback={index:variants[i],engine:engineOverride};
     $('#pe').replaceChildren();msg('');watchLive()};
   v.onwaiting=()=>{
-    if(!started||vod)return;
+    if(!started)return;
+    if(vod){clearTimeout(vodStall);vodStall=setTimeout(()=>{if(route===view&&!v.paused&&!v.seeking&&v.readyState<3)recoverVod()},15000);return}
     if(!iPhone){msg('');return}
     if(stallCheck!=null)return;
     stallCheck=setTimeout(()=>{
@@ -788,6 +812,13 @@ async function viewPlay(reuse=false){
     },1000);
   };
   v.onstalled=()=>{if(!iPhoneLive&&!vod&&!hls&&!mts&&started){setTimeout(()=>{if(route.item===it&&v.readyState<3){v.load();v.play().catch(()=>{})}},4000)}};
+  // back from the background: carry on playing without a tap
+  let playingBeforeHide=false;
+  document.addEventListener('visibilitychange',function back(){
+    if(route!==view||!v.isConnected){document.removeEventListener('visibilitychange',back);return}
+    if(document.hidden){playingBeforeHide=!v.paused;return}
+    if(playingBeforeHide&&v.paused)v.play().catch(()=>{});
+  });
   // resume where you stopped
   const P=LS.get('pos',{})[posKey(it)];if(vod&&P&&P.t>30&&P.t<P.d-60)v.addEventListener('loadedmetadata',()=>{try{v.currentTime=P.t}catch(e){}},{once:true});
   posT=setInterval(()=>savePos(it,v),5000);v.onpause=()=>savePos(it,v);
