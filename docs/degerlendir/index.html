@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rate Globale.tv</title>
+<meta name="description" content="Rate Globale.tv, the free IPTV player for Android TV: leave stars here, on Uptodown, APKPure and GitHub.">
+<link rel="canonical" href="https://arslanavdo355-sys.github.io/Globale.tv-updates/degerlendir/">
+<link rel="icon" type="image/png" href="../assets/globale-tv-icon.png">
+<meta property="og:title" content="Rate Globale.tv">
+<meta property="og:image" content="https://arslanavdo355-sys.github.io/Globale.tv-updates/assets/globale-both-cover.jpg">
+<style>
+:root{--bg:#050d21;--panel:#0a1833;--text:#f9fbff;--muted:#9eacc8;--muted2:#c2d2e9;--cyan:#46d8ff;--gold:#ffc74a;--border:rgba(136,174,235,.17);--grad:linear-gradient(105deg,#28d8f8,#2588fb,#7257f4)}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(700px 420px at 80% 0,rgba(39,132,255,.2),transparent 65%),var(--bg);color:var(--text);font:16px/1.55 Inter,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;min-height:100vh}
+main{max-width:560px;margin:0 auto;padding:20px 16px 48px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:28px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;color:inherit;text-decoration:none}
+.brand img{width:36px;height:36px;border-radius:9px}
+select{background:#0c1a38;color:var(--text);border:1px solid var(--border);border-radius:10px;padding:10px;font-family:inherit;font-size:14px;font-weight:600}
+h1{font-size:30px;line-height:1.2;letter-spacing:-.02em;margin:0 0 8px}
+h2{font-size:18px;margin:32px 0 12px}
+p{margin:0;color:var(--muted2)}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:20px;padding:20px;margin-top:20px}
+.stars{display:flex;justify-content:center;gap:4px;direction:ltr}
+.stars button{background:none;border:0;padding:6px;font-size:46px;line-height:1;color:#31456f;cursor:pointer;transition:color .15s,transform .15s}
+.stars button.on{color:var(--gold)}
+.stars button:active{transform:scale(.9)}
+button:focus-visible,a:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--cyan);outline-offset:2px;border-radius:12px}
+textarea{width:100%;min-height:92px;margin-top:14px;background:#071127;color:var(--text);border:1px solid var(--border);border-radius:14px;padding:12px;font:inherit;resize:vertical}
+.send{width:100%;margin-top:12px;border:0;border-radius:14px;padding:15px;background:var(--grad);color:#04121c;font-family:inherit;font-size:17px;font-weight:800;cursor:pointer}
+.send:disabled{opacity:.45;cursor:default}
+.small{font-size:13px;color:var(--muted);margin-top:10px}
+.say{min-height:24px;text-align:center;font-weight:700;color:var(--cyan);margin-top:12px}
+.sum{display:flex;align-items:center;gap:20px}
+.avg{font-size:46px;font-weight:800;line-height:1;text-align:center}
+.avg small{display:block;font-size:13px;font-weight:600;color:var(--muted);margin-top:8px}
+.bars{flex:1;display:grid;gap:5px;direction:ltr}
+.bar{display:grid;grid-template-columns:28px 1fr 28px;align-items:center;gap:8px;font-size:13px;color:var(--muted2)}
+.bar i{height:8px;border-radius:8px;background:#172a52;overflow:hidden}
+.bar i b{display:block;height:100%;background:var(--gold);border-radius:8px}
+.place{display:flex;align-items:center;gap:14px;background:var(--panel);border:1px solid var(--border);border-radius:16px;padding:15px 16px;margin-top:10px;text-decoration:none;color:inherit}
+.place .i{font-size:24px}
+.place b{display:block}
+.place span span{font-size:14px;color:var(--muted)}
+.place em{margin-inline-start:auto;font-style:normal;font-weight:700;color:var(--gold);white-space:nowrap}
+</style>
+</head>
+<body>
+<main>
+  <div class="top">
+    <a class="brand" href="../"><img src="../assets/globale-tv-icon.png" alt="">Globale.tv</a>
+    <select id="lang" aria-label="Language"><option value="en">English</option><option value="tr">Türkçe</option><option value="de">Deutsch</option><option value="fr">Français</option><option value="es">Español</option><option value="it">Italiano</option><option value="nl">Nederlands</option><option value="ru">Русский</option><option value="ar">العربية</option></select>
+  </div>
+  <h1 data-t="title">Rate us</h1>
+  <p data-t="lead">Do you like Globale.tv? Your stars help us make it better.</p>
+
+  <form class="card" id="form">
+    <div class="stars" id="stars" role="group"></div>
+    <textarea id="comment" maxlength="500"></textarea>
+    <button class="send" id="send" disabled data-t="send">Send</button>
+    <div class="say" id="say" role="status"></div>
+    <p class="small" data-t="privacy">No name, no e-mail. We save the stars, the comment and a random number so that one browser counts once. Only the developer reads the comment.</p>
+  </form>
+
+  <section class="card" id="totals" hidden>
+    <div class="sum"><div class="avg"><span id="avg"></span><small id="count"></small></div><div class="bars" id="bars"></div></div>
+  </section>
+
+  <h2 data-t="more">You can also rate us here</h2>
+  <a class="place" href="https://globale-tv.en.uptodown.com/android"><span class="i">🏪</span><span><b>Uptodown</b><span data-t="store">Stars and comment</span></span></a>
+  <a class="place" href="https://apkpure.com/globale-tv/tv.own.owntv"><span class="i">🏪</span><span><b>APKPure</b><span data-t="store">Stars and comment</span></span></a>
+  <a class="place" href="https://github.com/arslanavdo355-sys/Globale.tv-updates"><span class="i">🐙</span><span><b>GitHub</b><span data-t="github">Tap “Star” at the top</span></span><em id="gh"></em></a>
+  <a class="place" href="https://t.me/GLOBALTVPLAYER"><span class="i">✈️</span><span><b>Telegram</b><span data-t="telegram">Write to us, join the channel</span></span></a>
+</main>
+<script>
+(function(){
+  "use strict";
+  var API="https://xcbqkwvjwhnnchxkkeyk.supabase.co/functions/v1/rate";
+  var T={
+    en:{title:"Rate us",lead:"Do you like Globale.tv? Your stars help us make it better.",hint:"What do you like, what should be better? (optional)",send:"Send",thanks:"Thank you! Your rating is saved.",fail:"That did not work. Please try again later.",privacy:"No name, no e-mail. We save the stars, the comment and a random number so that one browser counts once. Only the developer reads the comment.",more:"You can also rate us here",store:"Stars and comment",github:"Tap “Star” at the top",telegram:"Join our channel",count:"ratings",star:"stars"},
+    tr:{title:"Bizi değerlendir",lead:"Globale.tv'yi beğendin mi? Yıldızların daha iyisini yapmamıza yardım eder.",hint:"Neyi beğendin, ne daha iyi olsun? (istersen yaz)",send:"Gönder",thanks:"Teşekkürler! Değerlendirmen kaydedildi.",fail:"Olmadı. Lütfen sonra tekrar dene.",privacy:"İsim ve e-posta istemiyoruz. Yıldızı, yorumu ve aynı tarayıcıyı bir kez saymak için rastgele bir numarayı kaydederiz. Yorumu sadece geliştirici okur.",more:"Burada da değerlendirebilirsin",store:"Yıldız ve yorum",github:"Üstteki “Star” düğmesine bas",telegram:"Kanalımıza katıl",count:"değerlendirme",star:"yıldız"},
+    de:{title:"Bewerte uns",lead:"Gefällt dir Globale.tv? Deine Sterne helfen uns, besser zu werden.",hint:"Was gefällt dir, was soll besser werden? (freiwillig)",send:"Senden",thanks:"Danke! Deine Bewertung ist gespeichert.",fail:"Das hat nicht geklappt. Bitte später noch einmal versuchen.",privacy:"Kein Name, keine E-Mail. Wir speichern die Sterne, den Kommentar und eine Zufallsnummer, damit jeder Browser einmal zählt. Den Kommentar liest nur der Entwickler.",more:"Hier kannst du uns auch bewerten",store:"Sterne und Kommentar",github:"Oben auf „Star“ tippen",telegram:"Zu unserem Kanal",count:"Bewertungen",star:"Sterne"},
+    fr:{title:"Évaluez-nous",lead:"Vous aimez Globale.tv ? Vos étoiles nous aident à l’améliorer.",hint:"Qu’est-ce qui vous plaît, que faut-il améliorer ? (facultatif)",send:"Envoyer",thanks:"Merci ! Votre avis est enregistré.",fail:"Cela n’a pas marché. Réessayez plus tard.",privacy:"Ni nom, ni e-mail. Nous enregistrons les étoiles, le commentaire et un numéro aléatoire pour compter chaque navigateur une fois. Seul le développeur lit le commentaire.",more:"Vous pouvez aussi nous évaluer ici",store:"Étoiles et avis",github:"Touchez « Star » en haut",telegram:"Rejoignez notre chaîne",count:"avis",star:"étoiles"},
+    es:{title:"Valóranos",lead:"¿Te gusta Globale.tv? Tus estrellas nos ayudan a mejorarlo.",hint:"¿Qué te gusta, qué debería mejorar? (opcional)",send:"Enviar",thanks:"¡Gracias! Tu valoración está guardada.",fail:"No ha funcionado. Inténtalo más tarde.",privacy:"Sin nombre ni correo. Guardamos las estrellas, el comentario y un número aleatorio para contar cada navegador una vez. Solo el desarrollador lee el comentario.",more:"También puedes valorarnos aquí",store:"Estrellas y comentario",github:"Toca «Star» arriba",telegram:"Únete a nuestro canal",count:"valoraciones",star:"estrellas"},
+    it:{title:"Valutaci",lead:"Ti piace Globale.tv? Le tue stelle ci aiutano a migliorarlo.",hint:"Cosa ti piace, cosa va migliorato? (facoltativo)",send:"Invia",thanks:"Grazie! La tua valutazione è salvata.",fail:"Non ha funzionato. Riprova più tardi.",privacy:"Nessun nome, nessuna e-mail. Salviamo le stelle, il commento e un numero casuale per contare ogni browser una volta. Solo lo sviluppatore legge il commento.",more:"Puoi valutarci anche qui",store:"Stelle e commento",github:"Tocca “Star” in alto",telegram:"Unisciti al nostro canale",count:"valutazioni",star:"stelle"},
+    nl:{title:"Beoordeel ons",lead:"Vind je Globale.tv goed? Jouw sterren helpen ons het beter te maken.",hint:"Wat vind je goed, wat kan beter? (niet verplicht)",send:"Versturen",thanks:"Bedankt! Je beoordeling is opgeslagen.",fail:"Dat lukte niet. Probeer het later opnieuw.",privacy:"Geen naam, geen e-mail. We bewaren de sterren, de reactie en een willekeurig nummer, zodat elke browser één keer telt. Alleen de ontwikkelaar leest de reactie.",more:"Je kunt ons ook hier beoordelen",store:"Sterren en reactie",github:"Tik bovenaan op ‘Star’",telegram:"Ga naar ons kanaal",count:"beoordelingen",star:"sterren"},
+    ru:{title:"Оцените нас",lead:"Нравится Globale.tv? Ваши звёзды помогают нам стать лучше.",hint:"Что нравится, что улучшить? (необязательно)",send:"Отправить",thanks:"Спасибо! Ваша оценка сохранена.",fail:"Не получилось. Попробуйте позже.",privacy:"Без имени и почты. Мы сохраняем звёзды, отзыв и случайный номер, чтобы каждый браузер считался один раз. Отзыв читает только разработчик.",more:"Оценить нас можно и здесь",store:"Звёзды и отзыв",github:"Нажмите «Star» вверху",telegram:"Наш канал",count:"оценок",star:"звёзд"},
+    ar:{title:"قيّمنا",lead:"هل يعجبك Globale.tv؟ نجومك تساعدنا على تحسينه.",hint:"ما الذي يعجبك وما الذي يجب تحسينه؟ (اختياري)",send:"إرسال",thanks:"شكرًا لك! تم حفظ تقييمك.",fail:"لم ينجح ذلك. حاول مرة أخرى لاحقًا.",privacy:"لا نطلب اسمًا ولا بريدًا. نحفظ النجوم والتعليق ورقمًا عشوائيًا لاحتساب كل متصفح مرة واحدة. المطوّر وحده يقرأ التعليق.",more:"يمكنك تقييمنا هنا أيضًا",store:"نجوم وتعليق",github:"اضغط على “Star” في الأعلى",telegram:"انضم إلى قناتنا",count:"تقييمات",star:"نجوم"}
+  };
+  // Off until the developer's own test rating is removed, so that only real ratings are shown.
+  var SHOW_TOTALS=false;
+  var $=function(id){return document.getElementById(id);};
+  var mem={};
+  function get(k){try{return localStorage.getItem(k);}catch(e){return mem[k]||null;}}
+  function set(k,v){mem[k]=v;try{localStorage.setItem(k,v);}catch(e){}}
+  function uuid(){
+    if(window.crypto&&crypto.randomUUID)return crypto.randomUUID();
+    var b=crypto.getRandomValues(new Uint8Array(16));b[6]=b[6]&15|64;b[8]=b[8]&63|128;
+    var h=Array.from(b,function(x){return ("0"+x.toString(16)).slice(-2);}).join("");
+    return h.slice(0,8)+"-"+h.slice(8,12)+"-"+h.slice(12,16)+"-"+h.slice(16,20)+"-"+h.slice(20);
+  }
+  var asked=new URLSearchParams(location.search).get("lang"), lang=[asked,get("rate-lang")].concat(navigator.languages||[navigator.language]).map(function(l){return String(l||"").slice(0,2).toLowerCase();}).find(function(l){return T[l];})||"en";
+  var stars=Number(get("rate-stars"))||0, sum=null, buttons=[];
+  for(var i=1;i<=5;i++)(function(n){
+    var b=document.createElement("button");b.type="button";b.textContent="★";
+    b.addEventListener("click",function(){stars=n;draw();});
+    buttons.push(b);$("stars").append(b);
+  })(i);
+  function draw(){
+    var t=T[lang];
+    buttons.forEach(function(b,i){b.className=i<stars?"on":"";b.setAttribute("aria-label",(i+1)+" "+t.star);b.setAttribute("aria-pressed",String(i+1===stars));});
+    $("send").disabled=!stars;
+    if(!SHOW_TOTALS||!sum||!sum.count)return;
+    $("totals").hidden=false;
+    $("avg").textContent=Number(sum.average).toLocaleString(lang,{minimumFractionDigits:1,maximumFractionDigits:1});
+    $("count").textContent=sum.count.toLocaleString(lang)+" "+t.count;
+    $("bars").replaceChildren.apply($("bars"),[5,4,3,2,1].map(function(n){
+      var c=sum.stars[n-1],r=document.createElement("div"),l=document.createElement("span"),bar=document.createElement("i"),f=document.createElement("b"),v=document.createElement("span");
+      r.className="bar";l.textContent=n+"★";f.style.width=Math.round(c/sum.count*100)+"%";v.textContent=c;bar.append(f);r.append(l,bar,v);return r;
+    }));
+  }
+  function speak(l){
+    lang=l;var t=T[l];
+    document.documentElement.lang=l;document.documentElement.dir=l==="ar"?"rtl":"ltr";document.title=t.title+" · Globale.tv";
+    document.querySelectorAll("[data-t]").forEach(function(e){e.textContent=t[e.dataset.t];});
+    $("comment").placeholder=t.hint;$("comment").setAttribute("aria-label",t.hint);$("lang").value=l;$("say").textContent="";draw();
+  }
+  $("lang").addEventListener("change",function(e){set("rate-lang",e.target.value);speak(e.target.value);});
+  $("form").addEventListener("submit",function(e){
+    e.preventDefault();if(!stars)return;
+    var id=get("rate-id");if(!id){id=uuid();set("rate-id",id);}
+    $("send").disabled=true;$("say").textContent="…";
+    // Plain text keeps this a simple request; the server reads it as JSON.
+    fetch(API,{method:"POST",body:JSON.stringify({id:id,stars:stars,comment:$("comment").value,lang:lang})})
+      .then(function(r){if(!r.ok)throw 0;return r.json();})
+      .then(function(s){sum=s;set("rate-stars",String(stars));$("say").textContent=T[lang].thanks;draw();})
+      .catch(function(){$("say").textContent=T[lang].fail;draw();});
+  });
+  speak(lang);
+  fetch(API).then(function(r){return r.ok?r.json():null;}).then(function(s){if(s){sum=s;draw();}}).catch(function(){});
+  fetch("https://api.github.com/repos/arslanavdo355-sys/Globale.tv-updates").then(function(r){return r.ok?r.json():null;}).then(function(j){if(j)$("gh").textContent="★ "+j.stargazers_count;}).catch(function(){});
+})();
+</script>
+</body>
+</html>
