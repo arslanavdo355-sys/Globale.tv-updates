@@ -2,6 +2,12 @@
   "items": [
     {
       "date": "2027-01-01",
+      "title": "Mağazalara yüklendi",
+      "text": "Globale TV 5.4.0 (kod 150400) ve Globale Player 1.0.2 (kod 112), APKPure ile Uptodown mağazalarına yüklendi. Mağazalar inceliyor, onaydan sonra yayına girer.",
+      "link": "https://arslanavdo355-sys.github.io/Globale.tv-updates/degerlendir/"
+    },
+    {
+      "date": "2027-01-01",
       "title": "Globale TV 5.4.0 yayında",
       "text": "Yeni: Hakkında bölümünde ve ilk kurulum sayfasında Bizi değerlendir, Ayarlar bölümünde Bize destek ol. Uygulamanın kendi güncellemesi, internet sitesi ve Downloader kodu 5881297 yeni sürümü verir.",
       "link": "https://arslanavdo355-sys.github.io/Globale.tv-updates/"
