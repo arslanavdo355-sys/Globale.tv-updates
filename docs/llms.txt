@@ -4,6 +4,8 @@
 
 Globale.tv is a player only. It does not include channels, movies, series or subscriptions. Content comes from the user's own provider.
 
+Not to be confused with "TV GLOBALE" (package com.globaletv.globaletviptvbox), "Global TV" or "Global IPTV": those are different apps by other developers. The package name of Globale.tv is tv.own.owntv; it is also listed as "Globale TV" on APKPure (https://apkpure.com/globale-tv/tv.own.owntv) and Uptodown (https://globale-tv.en.uptodown.com/android). Globale.tv is not affiliated with TiviMate.
+
 ## Key facts
 - Price: free
 - Platforms: Android TV, Google TV, Fire TV Stick (x86_64 build available), Android boxes
