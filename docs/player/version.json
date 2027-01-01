@@ -1,9 +1,16 @@
 {
-  "versionCode": 109,
-  "versionName": "1.0.1",
+  "versionCode": 112,
+  "versionName": "1.0.2",
   "apkUrl": "https://arslanavdo355-sys.github.io/Globale.tv-updates/player/Globale.player.apk",
   "notes": {
-    "tr": "Küçük iyileştirmeler ve kullanım istatistiği.",
-    "en": "Small improvements and usage statistics."
+    "tr": "Ayarlar'a 'Bizi değerlendir' ve 'Bize destek ol' eklendi (9 dil).",
+    "en": "Settings now has 'Rate us' and 'Support us' (9 languages).",
+    "de": "Neu in den Einstellungen: 'Bewerte uns' und 'Unterstütze uns'.",
+    "fr": "Nouveau dans les réglages : 'Notez-nous' et 'Soutenez-nous'.",
+    "es": "Nuevo en Ajustes: 'Valóranos' y 'Apóyanos'.",
+    "it": "Nuovo nelle impostazioni: 'Valutaci' e 'Sostienici'.",
+    "nl": "Nieuw in Instellingen: 'Beoordeel ons' en 'Steun ons'.",
+    "ru": "В настройках: «Оцените нас» и «Поддержите нас».",
+    "ar": "جديد في الإعدادات: «قيّمنا» و«ادعمنا»."
   }
 }
