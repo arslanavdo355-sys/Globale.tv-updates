@@ -1,0 +1,16 @@
+name: Download test
+on:
+  push:
+    branches: [claude/dl-test-1798823489]
+jobs:
+  t:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          UA="Mozilla/5.0 (Linux; Android 14; SM-A546B) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Mobile Safari/537.36"
+          for u in https://arslanavdo355-sys.github.io/Globale.tv-updates/player/Globale.player.apk https://github.com/arslanavdo355-sys/Globale.tv-updates/releases/download/globale-player-v1.0.2/Globale.player.apk https://is.gd/globale; do
+            echo "== $u"
+            curl -sS -A "$UA" -L -D h.txt -o f.bin -w "code=%{http_code} size=%{size_download} type=%{content_type} final=%{url_effective} time=%{time_total}\n" "$u" || echo CURLFAIL
+            grep -iE "^(HTTP|content-type|content-length|content-disposition|cache-control|age|x-cache|last-modified|location)" h.txt
+            sha256sum f.bin
+          done
