@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Support Globale.tv</title>
+<meta name="description" content="Support the free IPTV player Globale.tv, voluntarily.">
+<link rel="icon" type="image/png" href="../assets/globale-tv-icon.png">
+<style>
+:root{--bg:#050d21;--panel:#0a1833;--text:#f9fbff;--muted:#9eacc8;--muted2:#c2d2e9;--cyan:#46d8ff;--gold:#ffc74a;--border:rgba(136,174,235,.17);--grad:linear-gradient(105deg,#28d8f8,#2588fb,#7257f4)}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(700px 420px at 80% 0,rgba(39,132,255,.2),transparent 65%),var(--bg);color:var(--text);font:16px/1.55 Inter,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;min-height:100vh}
+main{max-width:560px;margin:0 auto;padding:20px 16px 48px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:28px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;color:inherit;text-decoration:none}
+.brand img{width:36px;height:36px;border-radius:9px}
+select{background:#0c1a38;color:var(--text);border:1px solid var(--border);border-radius:10px;padding:10px;font-family:inherit;font-size:14px;font-weight:600}
+h1{font-size:30px;line-height:1.2;letter-spacing:-.02em;margin:0 0 8px}
+h2{font-size:18px;margin:32px 0 12px}
+p{margin:0;color:var(--muted2)}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:20px;padding:20px;margin-top:20px}
+.pick{display:flex;align-items:center;justify-content:space-between;gap:12px;font-weight:700}
+.pick select{max-width:58%}
+.sums{display:grid;grid-template-columns:auto 1fr;gap:12px 20px;margin-top:18px;font-size:20px}
+.sums b{font-weight:800}
+.sums span{color:var(--gold);font-weight:700;text-align:end}
+.send{display:block;text-align:center;text-decoration:none;margin-top:20px;border-radius:14px;padding:17px;background:var(--grad);color:#04121c;font-size:18px;font-weight:800}
+.small{font-size:13px;color:var(--muted);margin-top:12px}
+.small a{color:inherit}
+a:focus-visible,select:focus-visible{outline:3px solid var(--cyan);outline-offset:2px}
+</style>
+</head>
+<body>
+<main>
+  <div class="top">
+    <a class="brand" href="../"><img src="../assets/globale-tv-icon.png" alt="">Globale.tv</a>
+    <select id="lang" aria-label="Language"><option value="en">English</option><option value="tr">Türkçe</option><option value="de">Deutsch</option><option value="fr">Français</option><option value="es">Español</option><option value="it">Italiano</option><option value="nl">Nederlands</option><option value="ru">Русский</option><option value="ar">العربية</option></select>
+  </div>
+  <h1 data-t="title">Support us</h1>
+  <p data-t="lead">Globale.tv is free. If you like it, you can support the work on it with an amount of your choice.</p>
+  <a class="send" href="https://ko-fi.com/globaletv/?hidefeed=true&amp;widget=true&amp;embed=true" data-t="go">Go to payment</a>
+  <p class="small" style="text-align:center" data-t="how">PayPal or card, through our Ko-fi page.</p>
+  <section class="card" id="box" hidden>
+    <div class="pick"><label for="cur" data-t="cur">Your currency</label><select id="cur"></select></div>
+    <div class="sums" id="sums"></div>
+    <p class="small" data-t="note">You pay in euro; PayPal or your bank converts it. The amounts in your currency are approximate, the final amount can differ because of exchange rate and fees.</p>
+    <p class="small"><a href="https://www.exchangerate-api.com">Rates By Exchange Rate API</a></p>
+  </section>
+  <p class="small" data-t="free">Support is voluntary. Nothing in the app changes, with or without it.</p>
+</main>
+<script>
+(function(){
+  "use strict";
+  var T={
+"en": {
+"title": "Support us",
+"lead": "Globale.tv is free. If you like it, you can support the work on it with an amount of your choice.",
+"cmp": "For comparison",
+"cur": "Your currency",
+"go": "Go to payment",
+"how": "PayPal or card, through our Ko-fi page.",
+"note": "You pay in euro; PayPal or your bank converts it. The amounts in your currency are approximate, the final amount can differ because of exchange rate and fees.",
+"free": "Support is voluntary. Nothing in the app changes, with or without it."
+},
+"tr": {
+"title": "Bize destek ol",
+"lead": "Globale.tv ücretsizdir. Beğeniyorsan geliştirilmesine istediğin tutarla destek olabilirsin.",
+"cmp": "Karşılaştırma için",
+"cur": "Para birimin",
+"go": "Ödemeye geç",
+"how": "PayPal veya kartla, Ko-fi sayfamız üzerinden.",
+"note": "Ödeme euro olarak yapılır; çevirmeyi PayPal veya bankan yapar. Kendi paranla yazan tutarlar yaklaşıktır, kur ve ücretler yüzünden son tutar farklı olabilir.",
+"free": "Destek gönüllüdür. Versen de vermesen de uygulamada hiçbir şey değişmez."
+},
+"de": {
+"title": "Unterstütze uns",
+"lead": "Globale.tv ist kostenlos. Wenn es dir gefällt, kannst du die Arbeit daran mit einem Betrag deiner Wahl unterstützen.",
+"cmp": "Zum Vergleich",
+"cur": "Deine Währung",
+"go": "Zur Zahlung",
+"how": "Mit PayPal oder Karte über unsere Ko-fi-Seite.",
+"note": "Du zahlst in Euro; PayPal oder deine Bank rechnet um. Die Beträge in deiner Währung sind ungefähr, der Endbetrag kann durch Kurs und Gebühren abweichen.",
+"free": "Das ist freiwillig. In der App ändert sich dadurch nichts."
+},
+"fr": {
+"title": "Soutenez-nous",
+"lead": "Globale.tv est gratuit. S’il vous plaît, vous pouvez soutenir son développement avec le montant de votre choix.",
+"cmp": "Pour comparer",
+"cur": "Votre devise",
+"go": "Aller au paiement",
+"how": "PayPal ou carte, via notre page Ko-fi.",
+"note": "Vous payez en euros ; PayPal ou votre banque fait la conversion. Les montants dans votre devise sont approximatifs, le total peut varier selon le taux et les frais.",
+"free": "C’est facultatif. Rien ne change dans l’application."
+},
+"es": {
+"title": "Apóyanos",
+"lead": "Globale.tv es gratis. Si te gusta, puedes apoyar su desarrollo con la cantidad que quieras.",
+"cmp": "Para comparar",
+"cur": "Tu moneda",
+"go": "Ir al pago",
+"how": "PayPal o tarjeta, a través de nuestra página de Ko-fi.",
+"note": "Pagas en euros; PayPal o tu banco hace la conversión. Los importes en tu moneda son aproximados, el total puede variar por el cambio y las comisiones.",
+"free": "Es voluntario. En la aplicación no cambia nada."
+},
+"it": {
+"title": "Sostienici",
+"lead": "Globale.tv è gratuito. Se ti piace, puoi sostenerne lo sviluppo con l’importo che vuoi.",
+"cmp": "Per confronto",
+"cur": "La tua valuta",
+"go": "Vai al pagamento",
+"how": "PayPal o carta, tramite la nostra pagina Ko-fi.",
+"note": "Paghi in euro; PayPal o la tua banca fa la conversione. Gli importi nella tua valuta sono indicativi, il totale può variare per cambio e commissioni.",
+"free": "È volontario. Nell’app non cambia nulla."
+},
+"nl": {
+"title": "Steun ons",
+"lead": "Globale.tv is gratis. Vind je het goed, dan kun je het werk eraan steunen met een bedrag naar keuze.",
+"cmp": "Ter vergelijking",
+"cur": "Jouw valuta",
+"go": "Naar de betaling",
+"how": "PayPal of kaart, via onze Ko-fi-pagina.",
+"note": "Je betaalt in euro; PayPal of je bank rekent om. De bedragen in jouw valuta zijn bij benadering, het eindbedrag kan afwijken door koers en kosten.",
+"free": "Het is vrijwillig. In de app verandert er niets."
+},
+"ru": {
+"title": "Поддержите нас",
+"lead": "Globale.tv бесплатен. Если он вам нравится, вы можете поддержать его развитие любой суммой.",
+"cmp": "Для сравнения",
+"cur": "Ваша валюта",
+"go": "Перейти к оплате",
+"how": "PayPal или карта, через нашу страницу Ko-fi.",
+"note": "Оплата в евро; конвертацию делает PayPal или ваш банк. Суммы в вашей валюте приблизительные, итог может отличаться из-за курса и комиссий.",
+"free": "Это добровольно. В приложении ничего не изменится."
+},
+"ar": {
+"title": "ادعمنا",
+"lead": "Globale.tv مجاني. إذا أعجبك يمكنك دعم تطويره بالمبلغ الذي تختاره.",
+"cmp": "للمقارنة",
+"cur": "عملتك",
+"go": "الانتقال إلى الدفع",
+"how": "عبر PayPal أو البطاقة من خلال صفحتنا على Ko-fi.",
+"note": "الدفع باليورو، ويقوم PayPal أو البنك بالتحويل. المبالغ بعملتك تقريبية وقد يختلف المبلغ النهائي بسبب سعر الصرف والرسوم.",
+"free": "الدعم طوعي ولا يغيّر شيئًا في التطبيق."
+}
+};
+  // Currency by time zone, then by the region of the browser language. Euro countries are not listed.
+  var ZONES="AED:Asia/Dubai;AFN:Asia/Kabul;ALL:Europe/Tirane;AMD:Asia/Yerevan;AOA:Africa/Luanda;ARS:America/Argentina/Buenos_Aires,America/Argentina/Catamarca,America/Argentina/ComodRivadavia,America/Argentina/Cordoba,America/Argentina/Jujuy,America/Argentina/La_Rioja,America/Argentina/Mendoza,America/Argentina/Rio_Gallegos,America/Argentina/Salta,America/Argentina/San_Juan,America/Argentina/San_Luis,America/Argentina/Tucuman,America/Argentina/Ushuaia,America/Buenos_Aires,America/Catamarca,America/Cordoba,America/Jujuy,America/Mendoza,America/Rosario;AUD:Antarctica/Macquarie,Australia/ACT,Australia/Adelaide,Australia/Brisbane,Australia/Broken_Hill,Australia/Canberra,Australia/Currie,Australia/Darwin,Australia/Eucla,Australia/Hobart,Australia/LHI,Australia/Lindeman,Australia/Lord_Howe,Australia/Melbourne,Australia/NSW,Australia/North,Australia/Perth,Australia/Queensland,Australia/South,Australia/Sydney,Australia/Tasmania,Australia/Victoria,Australia/West,Australia/Yancowinna,Indian/Christmas,Indian/Cocos,Pacific/Enderbury,Pacific/Funafuti,Pacific/Kanton,Pacific/Kiritimati,Pacific/Nauru,Pacific/Norfolk,Pacific/Tarawa;AWG:America/Aruba;AZN:Asia/Baku;BAM:Europe/Sarajevo;BBD:America/Barbados;BDT:Asia/Dacca,Asia/Dhaka;BHD:Asia/Bahrain;BIF:Africa/Bujumbura;BMD:Atlantic/Bermuda;BND:Asia/Brunei;BOB:America/La_Paz;BRL:America/Araguaina,America/Bahia,America/Belem,America/Boa_Vista,America/Campo_Grande,America/Cuiaba,America/Eirunepe,America/Fortaleza,America/Maceio,America/Manaus,America/Noronha,America/Porto_Acre,America/Porto_Velho,America/Recife,America/Rio_Branco,America/Santarem,America/Sao_Paulo,Brazil/Acre,Brazil/DeNoronha,Brazil/East,Brazil/West;BSD:America/Nassau;BWP:Africa/Gaborone;BYN:Europe/Minsk;BZD:America/Belize;CAD:America/Atikokan,America/Blanc-Sablon,America/Cambridge_Bay,America/Coral_Harbour,America/Creston,America/Dawson,America/Dawson_Creek,America/Edmonton,America/Fort_Nelson,America/Glace_Bay,America/Goose_Bay,America/Halifax,America/Inuvik,America/Iqaluit,America/Moncton,America/Montreal,America/Nipigon,America/Pangnirtung,America/Rainy_River,America/Rankin_Inlet,America/Regina,America/Resolute,America/St_Johns,America/Swift_Current,America/Thunder_Bay,America/Toronto,America/Vancouver,America/Whitehorse,America/Winnipeg,America/Yellowknife,Canada/Atlantic,Canada/Central,Canada/Eastern,Canada/Mountain,Canada/Newfoundland,Canada/Pacific,Canada/Saskatchewan,Canada/Yukon;CDF:Africa/Kinshasa,Africa/Lubumbashi;CHF:Europe/Vaduz,Europe/Zurich;CLP:America/Coyhaique,America/Punta_Arenas,America/Santiago,Chile/Continental,Chile/EasterIsland,Pacific/Easter;CNY:Asia/Chongqing,Asia/Chungking,Asia/Harbin,Asia/Kashgar,Asia/Shanghai,Asia/Urumqi;COP:America/Bogota;CRC:America/Costa_Rica;CUP:America/Havana;CVE:Atlantic/Cape_Verde;CZK:Europe/Prague;DJF:Africa/Djibouti;DKK:America/Danmarkshavn,America/Godthab,America/Nuuk,America/Scoresbysund,America/Thule,Atlantic/Faeroe,Atlantic/Faroe,Europe/Copenhagen;DOP:America/Santo_Domingo;DZD:Africa/Algiers;EGP:Africa/Cairo;ERN:Africa/Asmara,Africa/Asmera;ETB:Africa/Addis_Ababa;FJD:Pacific/Fiji;FKP:Atlantic/Stanley;GBP:Atlantic/South_Georgia,Europe/Belfast,Europe/Guernsey,Europe/Isle_of_Man,Europe/Jersey,Europe/London;GEL:Asia/Tbilisi;GHS:Africa/Accra;GIP:Europe/Gibraltar;GMD:Africa/Banjul;GNF:Africa/Conakry;GTQ:America/Guatemala;GYD:America/Guyana;HKD:Asia/Hong_Kong;HNL:America/Tegucigalpa;HTG:America/Port-au-Prince;HUF:Europe/Budapest;IDR:Asia/Jakarta,Asia/Jayapura,Asia/Makassar,Asia/Pontianak,Asia/Ujung_Pandang;ILS:Asia/Gaza,Asia/Hebron,Asia/Jerusalem,Asia/Tel_Aviv;INR:Asia/Calcutta,Asia/Kolkata,Asia/Thimbu,Asia/Thimphu;IQD:Asia/Baghdad;IRR:Asia/Tehran;ISK:Atlantic/Reykjavik;JMD:America/Jamaica;JOD:Asia/Amman;JPY:Asia/Tokyo;KES:Africa/Nairobi;KGS:Asia/Bishkek;KHR:Asia/Phnom_Penh;KMF:Indian/Comoro;KPW:Asia/Pyongyang;KRW:Asia/Seoul;KWD:Asia/Kuwait;KYD:America/Cayman;KZT:Asia/Almaty,Asia/Aqtau,Asia/Aqtobe,Asia/Atyrau,Asia/Oral,Asia/Qostanay,Asia/Qyzylorda;LAK:Asia/Vientiane;LBP:Asia/Beirut;LKR:Asia/Colombo;LRD:Africa/Monrovia;LYD:Africa/Tripoli;MAD:Africa/Casablanca,Africa/El_Aaiun;MDL:Europe/Chisinau,Europe/Tiraspol;MGA:Indian/Antananarivo;MKD:Europe/Skopje;MMK:Asia/Rangoon,Asia/Yangon;MNT:Asia/Choibalsan,Asia/Hovd,Asia/Ulaanbaatar,Asia/Ulan_Bator;MOP:Asia/Macao,Asia/Macau;MRU:Africa/Nouakchott;MUR:Indian/Mauritius;MVR:Indian/Maldives;MWK:Africa/Blantyre;MXN:America/Bahia_Banderas,America/Cancun,America/Chihuahua,America/Ciudad_Juarez,America/Ensenada,America/Hermosillo,America/Matamoros,America/Mazatlan,America/Merida,America/Mexico_City,America/Monterrey,America/Ojinaga,America/Santa_Isabel,America/Tijuana,Mexico/BajaNorte,Mexico/BajaSur,Mexico/General;MYR:Asia/Kuala_Lumpur,Asia/Kuching;MZN:Africa/Maputo;NGN:Africa/Lagos;NIO:America/Managua;NOK:Arctic/Longyearbyen,Atlantic/Jan_Mayen,Europe/Oslo;NPR:Asia/Kathmandu,Asia/Katmandu;NZD:Pacific/Auckland,Pacific/Chatham,Pacific/Fakaofo,Pacific/Niue,Pacific/Pitcairn,Pacific/Rarotonga;OMR:Asia/Muscat;PAB:America/Panama;PEN:America/Lima;PGK:Pacific/Bougainville,Pacific/Port_Moresby;PHP:Asia/Manila;PKR:Asia/Karachi;PLN:Europe/Warsaw;PYG:America/Asuncion;QAR:Asia/Qatar;RON:Europe/Bucharest;RSD:Europe/Belgrade;RUB:Asia/Anadyr,Asia/Barnaul,Asia/Chita,Asia/Irkutsk,Asia/Kamchatka,Asia/Khandyga,Asia/Krasnoyarsk,Asia/Magadan,Asia/Novokuznetsk,Asia/Novosibirsk,Asia/Omsk,Asia/Sakhalin,Asia/Srednekolymsk,Asia/Tomsk,Asia/Ust-Nera,Asia/Vladivostok,Asia/Yakutsk,Asia/Yekaterinburg,Europe/Astrakhan,Europe/Kaliningrad,Europe/Kirov,Europe/Moscow,Europe/Samara,Europe/Saratov,Europe/Ulyanovsk,Europe/Volgograd;RWF:Africa/Kigali;SAR:Asia/Riyadh;SBD:Pacific/Guadalcanal;SCR:Indian/Mahe;SDG:Africa/Khartoum;SEK:Europe/Stockholm;SGD:Asia/Singapore;SHP:Atlantic/St_Helena;SLE:Africa/Freetown;SOS:Africa/Mogadishu;SRD:America/Paramaribo;SSP:Africa/Juba;STN:Africa/Sao_Tome;SYP:Asia/Damascus;SZL:Africa/Mbabane;THB:Asia/Bangkok;TJS:Asia/Dushanbe;TMT:Asia/Ashgabat,Asia/Ashkhabad;TND:Africa/Tunis;TOP:Pacific/Tongatapu;TRY:Asia/Istanbul,Europe/Istanbul;TTD:America/Port_of_Spain;TWD:Asia/Taipei;TZS:Africa/Dar_es_Salaam;UAH:Europe/Kiev,Europe/Kyiv,Europe/Simferopol,Europe/Uzhgorod,Europe/Zaporozhye;UGX:Africa/Kampala;USD:Africa/Harare,America/Adak,America/Anchorage,America/Atka,America/Boise,America/Chicago,America/Denver,America/Detroit,America/El_Salvador,America/Fort_Wayne,America/Grand_Turk,America/Guayaquil,America/Indiana/Indianapolis,America/Indiana/Knox,America/Indiana/Marengo,America/Indiana/Petersburg,America/Indiana/Tell_City,America/Indiana/Vevay,America/Indiana/Vincennes,America/Indiana/Winamac,America/Indianapolis,America/Juneau,America/Kentucky/Louisville,America/Kentucky/Monticello,America/Knox_IN,America/Kralendijk,America/Los_Angeles,America/Louisville,America/Menominee,America/Metlakatla,America/New_York,America/Nome,America/North_Dakota/Beulah,America/North_Dakota/Center,America/North_Dakota/New_Salem,America/Phoenix,America/Puerto_Rico,America/Shiprock,America/Sitka,America/St_Thomas,America/Tortola,America/Virgin,America/Yakutat,Asia/Dili,Indian/Chagos,Pacific/Chuuk,Pacific/Galapagos,Pacific/Guam,Pacific/Honolulu,Pacific/Johnston,Pacific/Kosrae,Pacific/Kwajalein,Pacific/Majuro,Pacific/Midway,Pacific/Pago_Pago,Pacific/Palau,Pacific/Pohnpei,Pacific/Ponape,Pacific/Saipan,Pacific/Samoa,Pacific/Truk,Pacific/Wake,Pacific/Yap;UYU:America/Montevideo;UZS:Asia/Samarkand,Asia/Tashkent;VES:America/Caracas;VND:Asia/Ho_Chi_Minh,Asia/Saigon;VUV:Pacific/Efate;WST:Pacific/Apia;XAF:Africa/Bangui,Africa/Brazzaville,Africa/Douala,Africa/Libreville,Africa/Malabo,Africa/Ndjamena;XCD:America/Anguilla,America/Antigua,America/Dominica,America/Grenada,America/Montserrat,America/St_Kitts,America/St_Lucia,America/St_Vincent;XCG:America/Curacao,America/Lower_Princes;XOF:Africa/Abidjan,Africa/Bamako,Africa/Bissau,Africa/Dakar,Africa/Lome,Africa/Niamey,Africa/Ouagadougou,Africa/Porto-Novo,Africa/Timbuktu;XPF:Pacific/Gambier,Pacific/Marquesas,Pacific/Noumea,Pacific/Tahiti,Pacific/Wallis;YER:Asia/Aden;ZAR:Africa/Johannesburg,Africa/Maseru,Africa/Windhoek;ZMW:Africa/Lusaka";
+  var LANDS="AED:AE;AFN:AF;ALL:AL;AMD:AM;AOA:AO;ARS:AR;AUD:AU,CC,CX,KI,NF,NR,TV;AWG:AW;AZN:AZ;BAM:BA;BBD:BB;BDT:BD;BHD:BH;BIF:BI;BMD:BM;BND:BN;BOB:BO;BRL:BR;BSD:BS;BWP:BW;BYN:BY;BZD:BZ;CAD:CA;CDF:CD;CHF:CH,LI;CLP:CL;CNY:CN;COP:CO;CRC:CR;CUP:CU;CVE:CV;CZK:CZ;DJF:DJ;DKK:DK,FO,GL;DOP:DO;DZD:DZ;EGP:EG;ERN:ER;ETB:ET;FJD:FJ;FKP:FK;GBP:GB,GG,GS,IM,JE;GEL:GE;GHS:GH;GIP:GI;GMD:GM;GNF:GN;GTQ:GT;GYD:GY;HKD:HK;HNL:HN;HTG:HT;HUF:HU;IDR:ID;ILS:IL,PS;INR:BT,IN;IQD:IQ;IRR:IR;ISK:IS;JMD:JM;JOD:JO;JPY:JP;KES:KE;KGS:KG;KHR:KH;KMF:KM;KPW:KP;KRW:KR;KWD:KW;KYD:KY;KZT:KZ;LAK:LA;LBP:LB;LKR:LK;LRD:LR;LYD:LY;MAD:EH,MA;MDL:MD;MGA:MG;MKD:MK;MMK:MM;MNT:MN;MOP:MO;MRU:MR;MUR:MU;MVR:MV;MWK:MW;MXN:MX;MYR:MY;MZN:MZ;NGN:NG;NIO:NI;NOK:NO,SJ;NPR:NP;NZD:CK,NU,NZ,PN,TK;OMR:OM;PAB:PA;PEN:PE;PGK:PG;PHP:PH;PKR:PK;PLN:PL;PYG:PY;QAR:QA;RON:RO;RSD:RS;RUB:RU;RWF:RW;SAR:SA;SBD:SB;SCR:SC;SDG:SD;SEK:SE;SGD:SG;SHP:SH;SLE:SL;SOS:SO;SRD:SR;SSP:SS;STN:ST;SYP:SY;SZL:SZ;THB:TH;TJS:TJ;TMT:TM;TND:TN;TOP:TO;TRY:TR;TTD:TT;TWD:TW;TZS:TZ;UAH:UA;UGX:UG;USD:AS,BQ,EC,FM,GU,IO,MH,MP,PR,PW,SV,TC,TL,UM,US,VG,VI,ZW;UYU:UY;UZS:UZ;VES:VE;VND:VN;VUV:VU;WST:WS;XAF:CF,CG,CM,GA,GQ,TD;XCD:AG,AI,DM,GD,KN,LC,MS,VC;XCG:CW,SX;XOF:BF,BJ,CI,GW,ML,NE,SN,TG;XPF:NC,PF,WF;YER:YE;ZAR:LS,NA,ZA;ZMW:ZM";
+  var $=function(id){return document.getElementById(id);};
+  function get(k){try{return localStorage.getItem(k);}catch(e){return null;}}
+  function set(k,v){try{localStorage.setItem(k,v);}catch(e){}}
+  function look(list,name){var hit=list.split(";").find(function(p){return p.slice(4).split(",").indexOf(name)>=0;});return hit?hit.slice(0,3):null;}
+  function home(){
+    var zone="";try{zone=Intl.DateTimeFormat().resolvedOptions().timeZone||"";}catch(e){}
+    var found=look(ZONES,zone);if(found)return found;
+    if(/^[A-Z][a-z]+\//.test(zone)&&zone.slice(0,4)!=="Etc/")return "EUR";
+    return look(LANDS,(String(navigator.language).split("-").pop()||"").toUpperCase())||"EUR";
+  }
+  var asked=new URLSearchParams(location.search).get("lang");
+  var lang=[asked,get("rate-lang")].concat(navigator.languages||[navigator.language]).map(function(l){return String(l||"").slice(0,2).toLowerCase();}).find(function(l){return T[l];})||"en";
+  var rates=null,cur=get("support-cur")||home();
+  function round(v){var p=Math.pow(10,Math.max(0,Math.floor(Math.log10(v))-2));return v>=100?Math.round(v/p)*p:v;}
+  function money(v,c){var d=c==="EUR"||v>=100?0:2;return new Intl.NumberFormat(lang,{style:"currency",currency:c,maximumFractionDigits:d,minimumFractionDigits:d}).format(round(v));}
+  function draw(){
+    if(!rates)return;
+    if(!rates[cur])cur="EUR";
+    $("box").hidden=false;
+    var names=null;try{names=new Intl.DisplayNames([lang],{type:"currency"});}catch(e){}
+    $("cur").replaceChildren.apply($("cur"),Object.keys(rates).sort().map(function(c){var o=document.createElement("option");o.value=c;o.textContent=c+(names?" · "+names.of(c):"");return o;}));
+    $("cur").value=cur;
+    $("sums").replaceChildren.apply($("sums"),[].concat.apply([],[3,5,10,20,50].map(function(n){
+      var a=document.createElement("b"),b=document.createElement("span");
+      a.textContent=money(n,"EUR");b.textContent=cur==="EUR"?"":"≈ "+money(n*rates[cur],cur);return [a,b];
+    })));
+  }
+  function speak(l){
+    lang=l;document.documentElement.lang=l;document.documentElement.dir=l==="ar"?"rtl":"ltr";document.title=T[l].title+" · Globale.tv";
+    document.querySelectorAll("[data-t]").forEach(function(e){e.textContent=T[l][e.dataset.t];});
+    $("lang").value=l;draw();
+  }
+  $("lang").addEventListener("change",function(e){set("rate-lang",e.target.value);speak(e.target.value);});
+  $("cur").addEventListener("change",function(e){cur=e.target.value;set("support-cur",cur);draw();});
+  speak(lang);
+  // Without rates the page still works: the button leads to the payment, only the comparison is missing.
+  fetch("https://open.er-api.com/v6/latest/EUR").then(function(r){return r.ok?r.json():null;}).then(function(j){
+    if(!j||!j.rates)return;
+    rates=j.rates;["ZWL","XDR"].forEach(function(c){delete rates[c];});draw();
+  }).catch(function(){});
+})();
+</script>
+</body>
+</html>
