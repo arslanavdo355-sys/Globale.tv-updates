@@ -4,6 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Support Globale.tv</title>
+<link rel="canonical" href="https://arslanavdo355-sys.github.io/Globale.tv-updates/destek/">
+<meta property="og:url" content="https://arslanavdo355-sys.github.io/Globale.tv-updates/destek/">
+<meta property="og:title" content="Support Globale.tv">
+<meta property="og:description" content="Voluntarily support the development of the free Globale.tv player.">
 <meta name="description" content="Support the free IPTV player Globale.tv, voluntarily.">
 <link rel="icon" type="image/png" href="../assets/globale-tv-icon.png">
 <style>
@@ -69,7 +73,7 @@ a:focus-visible,select:focus-visible{outline:3px solid var(--cyan);outline-offse
 "cur": "Para birimin",
 "go": "Ödemeye geç",
 "how": "PayPal veya kartla, Ko-fi sayfamız üzerinden.",
-"note": "Ödeme euro olarak yapılır; çevirmeyi PayPal veya bankan yapar. Kendi paranla yazan tutarlar yaklaşıktır, kur ve ücretler yüzünden son tutar farklı olabilir.",
+"note": "Ödeme euro olarak yapılır; çevirmeyi PayPal veya bankan yapar. Kendi para biriminde gördüğün tutarlar yaklaşık değerlerdir. Kur ve işlem ücretleri nedeniyle ödeyeceğin tutar farklı olabilir.",
 "free": "Destek gönüllüdür. Versen de vermesen de uygulamada hiçbir şey değişmez."
 },
 "de": {
@@ -84,7 +88,7 @@ a:focus-visible,select:focus-visible{outline:3px solid var(--cyan);outline-offse
 },
 "fr": {
 "title": "Soutenez-nous",
-"lead": "Globale.tv est gratuit. S’il vous plaît, vous pouvez soutenir son développement avec le montant de votre choix.",
+"lead": "Globale.tv est gratuit. Si l’application vous plaît, vous pouvez soutenir son développement avec le montant de votre choix.",
 "cmp": "Pour comparer",
 "cur": "Votre devise",
 "go": "Aller au paiement",
@@ -114,7 +118,7 @@ a:focus-visible,select:focus-visible{outline:3px solid var(--cyan);outline-offse
 },
 "nl": {
 "title": "Steun ons",
-"lead": "Globale.tv is gratis. Vind je het goed, dan kun je het werk eraan steunen met een bedrag naar keuze.",
+"lead": "Globale.tv is gratis. Bevalt de app je? Steun de ontwikkeling dan met een bedrag naar keuze.",
 "cmp": "Ter vergelijking",
 "cur": "Jouw valuta",
 "go": "Naar de betaling",
@@ -157,7 +161,7 @@ a:focus-visible,select:focus-visible{outline:3px solid var(--cyan);outline-offse
     return look(LANDS,(String(navigator.language).split("-").pop()||"").toUpperCase())||"EUR";
   }
   var asked=new URLSearchParams(location.search).get("lang");
-  var lang=[asked,get("rate-lang")].concat(navigator.languages||[navigator.language]).map(function(l){return String(l||"").slice(0,2).toLowerCase();}).find(function(l){return T[l];})||"en";
+  var lang=[asked,get("globaletv_site_lang"),get("rate-lang")].concat(navigator.languages||[navigator.language]).map(function(l){return String(l||"").slice(0,2).toLowerCase();}).find(function(l){return T[l];})||"en";
   var rates=null,cur=get("support-cur")||home();
   function round(v){var p=Math.pow(10,Math.max(0,Math.floor(Math.log10(v))-2));return v>=100?Math.round(v/p)*p:v;}
   function money(v,c){var d=c==="EUR"||v>=100?0:2;return new Intl.NumberFormat(lang,{style:"currency",currency:c,maximumFractionDigits:d,minimumFractionDigits:d}).format(round(v));}
@@ -178,7 +182,7 @@ a:focus-visible,select:focus-visible{outline:3px solid var(--cyan);outline-offse
     document.querySelectorAll("[data-t]").forEach(function(e){e.textContent=T[l][e.dataset.t];});
     $("lang").value=l;draw();
   }
-  $("lang").addEventListener("change",function(e){set("rate-lang",e.target.value);speak(e.target.value);});
+  $("lang").addEventListener("change",function(e){set("globaletv_site_lang",e.target.value);speak(e.target.value);});
   $("cur").addEventListener("change",function(e){cur=e.target.value;set("support-cur",cur);draw();});
   speak(lang);
   // Without rates the page still works: the button leads to the payment, only the comparison is missing.

@@ -57,7 +57,7 @@ textarea{width:100%;min-height:92px;margin-top:14px;background:#071127;color:var
 
   <form class="card" id="form">
     <div class="stars" id="stars" role="group"></div>
-    <textarea id="comment" maxlength="500"></textarea>
+    <textarea id="comment" maxlength="500" aria-label="Optional comment" placeholder="What do you like, and what could be better? (optional)"></textarea>
     <button class="send" id="send" disabled data-t="send">Send</button>
     <div class="say" id="say" role="status"></div>
     <p class="small" data-t="privacy">No name, no e-mail. We save the stars, the comment and a random number so that one browser counts once. Only the developer reads the comment.</p>
@@ -100,8 +100,8 @@ textarea{width:100%;min-height:92px;margin-top:14px;background:#071127;color:var
     var h=Array.from(b,function(x){return ("0"+x.toString(16)).slice(-2);}).join("");
     return h.slice(0,8)+"-"+h.slice(8,12)+"-"+h.slice(12,16)+"-"+h.slice(16,20)+"-"+h.slice(20);
   }
-  var asked=new URLSearchParams(location.search).get("lang"), lang=[asked,get("rate-lang")].concat(navigator.languages||[navigator.language]).map(function(l){return String(l||"").slice(0,2).toLowerCase();}).find(function(l){return T[l];})||"en";
-  var stars=Number(get("rate-stars"))||0, sum=null, buttons=[];
+  var asked=new URLSearchParams(location.search).get("lang"), lang=[asked,get("globaletv_site_lang"),get("rate-lang")].concat(navigator.languages||[navigator.language]).map(function(l){return String(l||"").slice(0,2).toLowerCase();}).find(function(l){return T[l];})||"en";
+  var stars=Number(get("rate-stars"))||0, sum=null, buttons=[], sending=false;
   for(var i=1;i<=5;i++)(function(n){
     var b=document.createElement("button");b.type="button";b.textContent="★";
     b.addEventListener("click",function(){stars=n;draw();});
@@ -110,7 +110,7 @@ textarea{width:100%;min-height:92px;margin-top:14px;background:#071127;color:var
   function draw(){
     var t=T[lang];
     buttons.forEach(function(b,i){b.className=i<stars?"on":"";b.setAttribute("aria-label",(i+1)+" "+t.star);b.setAttribute("aria-pressed",String(i+1===stars));});
-    $("send").disabled=!stars;
+    $("send").disabled=sending||!stars;
     if(!SHOW_TOTALS||!sum||!sum.count)return;
     $("totals").hidden=false;
     $("avg").textContent=Number(sum.average).toLocaleString(lang,{minimumFractionDigits:1,maximumFractionDigits:1});
@@ -126,19 +126,21 @@ textarea{width:100%;min-height:92px;margin-top:14px;background:#071127;color:var
     document.querySelectorAll("[data-t]").forEach(function(e){e.textContent=t[e.dataset.t];});
     $("comment").placeholder=t.hint;$("comment").setAttribute("aria-label",t.hint);$("lang").value=l;$("say").textContent="";draw();
   }
-  $("lang").addEventListener("change",function(e){set("rate-lang",e.target.value);speak(e.target.value);});
+  $("lang").addEventListener("change",function(e){set("globaletv_site_lang",e.target.value);speak(e.target.value);});
   $("form").addEventListener("submit",function(e){
-    e.preventDefault();if(!stars)return;
+    e.preventDefault();if(!stars||sending)return;
+    var submittedStars=stars;
     var id=get("rate-id");if(!id){id=uuid();set("rate-id",id);}
-    $("send").disabled=true;$("say").textContent="…";
+    sending=true;draw();$("say").textContent="…";
     // Plain text keeps this a simple request; the server reads it as JSON.
-    fetch(API,{method:"POST",body:JSON.stringify({id:id,stars:stars,comment:$("comment").value,lang:lang})})
+    fetch(API,{method:"POST",body:JSON.stringify({id:id,stars:submittedStars,comment:$("comment").value,lang:lang})})
       .then(function(r){if(!r.ok)throw 0;return r.json();})
-      .then(function(s){sum=s;set("rate-stars",String(stars));$("say").textContent=T[lang].thanks;draw();})
-      .catch(function(){$("say").textContent=T[lang].fail;draw();});
+      .then(function(s){sum=s;set("rate-stars",String(submittedStars));$("say").textContent=T[lang].thanks;})
+      .catch(function(){$("say").textContent=T[lang].fail;})
+      .finally(function(){sending=false;draw();});
   });
   speak(lang);
-  fetch(API).then(function(r){return r.ok?r.json():null;}).then(function(s){if(s){sum=s;draw();}}).catch(function(){});
+  if(SHOW_TOTALS)fetch(API).then(function(r){return r.ok?r.json():null;}).then(function(s){if(s){sum=s;draw();}}).catch(function(){});
   fetch("https://api.github.com/repos/arslanavdo355-sys/Globale.tv-updates").then(function(r){return r.ok?r.json():null;}).then(function(j){if(j)$("gh").textContent="★ "+j.stargazers_count;}).catch(function(){});
 })();
 </script>

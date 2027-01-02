@@ -47,9 +47,9 @@
 
 More: [Globale Player page](https://arslanavdo355-sys.github.io/Globale.tv-updates/player/) · [Türkçe](https://arslanavdo355-sys.github.io/Globale.tv-updates/player/tr/) · [Deutsch](https://arslanavdo355-sys.github.io/Globale.tv-updates/player/de/) · [Français](https://arslanavdo355-sys.github.io/Globale.tv-updates/player/fr/) · [Español](https://arslanavdo355-sys.github.io/Globale.tv-updates/player/es/) · [Italiano](https://arslanavdo355-sys.github.io/Globale.tv-updates/player/it/) · [Nederlands](https://arslanavdo355-sys.github.io/Globale.tv-updates/player/nl/) · [Русский](https://arslanavdo355-sys.github.io/Globale.tv-updates/player/ru/) · [العربية](https://arslanavdo355-sys.github.io/Globale.tv-updates/player/ar/)
 
-## 🌍 Globale Player Web: iPhone, iPad and every browser
+## 🌍 Globale Player Web: iPhone, iPad and compatible browsers
 
-**New:** Globale Player now also runs in the browser, with the same look and features as the Android app. Works in Safari and Chrome on iPhone and iPad, and in Chrome, Edge, Yandex and Samsung Internet on Android, PC, Mac and TV. Add it to your home screen and it opens like an app. Stalker (MAC), Xtream and M3U, live TV, movies, series, AirPlay and Chromecast. Free, no ads.
+**New:** Globale Player also runs in compatible browsers. Works in Safari and Chrome on iPhone and iPad, and in Chrome, Edge, Yandex and Samsung Internet on Android, PC, Mac and TV. Add it to your home screen and it opens like an app. Stalker (MAC), Xtream and M3U, live TV, movies, series, plus AirPlay and Google Cast on supported devices. Free, no ads.
 
 **[▶ Open Globale Player Web](https://arslanavdo355-sys.github.io/Globale.tv-updates/app/)** · **[Step-by-step guide with pictures](https://arslanavdo355-sys.github.io/Globale.tv-updates/app/guide/)** (EN · [TR](https://arslanavdo355-sys.github.io/Globale.tv-updates/app/guide/tr/) · [DE](https://arslanavdo355-sys.github.io/Globale.tv-updates/app/guide/de/) · [FR](https://arslanavdo355-sys.github.io/Globale.tv-updates/app/guide/fr/) · [ES](https://arslanavdo355-sys.github.io/Globale.tv-updates/app/guide/es/) · [IT](https://arslanavdo355-sys.github.io/Globale.tv-updates/app/guide/it/) · [NL](https://arslanavdo355-sys.github.io/Globale.tv-updates/app/guide/nl/) · [RU](https://arslanavdo355-sys.github.io/Globale.tv-updates/app/guide/ru/) · [AR](https://arslanavdo355-sys.github.io/Globale.tv-updates/app/guide/ar/))
 
@@ -81,7 +81,8 @@ More: [Globale.tv page](https://arslanavdo355-sys.github.io/Globale.tv-updates/t
 |---|---|
 | Android TV, Google TV | Install **Downloader**, enter code **5881297** or use the link above |
 | Amazon Fire TV / Fire TV Stick | Install **Downloader** from the Appstore, enter code **5881297** or use the link above |
-| Android phone / box (ARM) | Open the main download link above |
+| Android phone or tablet | Open the [Globale Player page](https://arslanavdo355-sys.github.io/Globale.tv-updates/player/) |
+| Android TV box (ARM) | Open the main Globale.tv download link above |
 | Android box (Intel/x86) | Open the x86 link above |
 | LG webOS | In development |
 

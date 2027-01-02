@@ -3,7 +3,7 @@ function setupSiteLanguage(translations, render) {
   const selector = document.getElementById('langsel');
   const pageLinks = document.querySelectorAll('[data-language-link]');
   const requested = new URLSearchParams(location.search).get('lang');
-  const isSupported = language => Object.hasOwn(translations, language);
+  const isSupported = language => Object.prototype.hasOwnProperty.call(translations, language);
   let saved;
   try { saved = localStorage.getItem(storageKey); } catch {}
 

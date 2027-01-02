@@ -2,7 +2,7 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <url>
     <loc>https://arslanavdo355-sys.github.io/Globale.tv-updates/</loc>
-    <lastmod>2026-12-08</lastmod>
+    <lastmod>2027-01-02</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
   </url>
@@ -296,13 +296,13 @@
   </url>
   <url>
     <loc>https://arslanavdo355-sys.github.io/Globale.tv-updates/globale-tv-vs-tivimate.html</loc>
-    <lastmod>2026-12-08</lastmod>
+    <lastmod>2027-01-02</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
     <loc>https://arslanavdo355-sys.github.io/Globale.tv-updates/privacy.html</loc>
-    <lastmod>2026-12-08</lastmod>
+    <lastmod>2027-01-02</lastmod>
     <changefreq>yearly</changefreq>
     <priority>0.3</priority>
   </url>
@@ -1034,6 +1034,10 @@
   </url>
   <url>
     <loc>https://arslanavdo355-sys.github.io/Globale.tv-updates/degerlendir/</loc>
-    <lastmod>2027-01-01</lastmod>
+    <lastmod>2027-01-02</lastmod>
+  </url>
+  <url>
+    <loc>https://arslanavdo355-sys.github.io/Globale.tv-updates/destek/</loc>
+    <lastmod>2027-01-02</lastmod>
   </url>
 </urlset>
